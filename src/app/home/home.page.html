@@ -1,6 +1,14 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title> Blank </ion-title>
+    <ion-title>CineMatch</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()" [disabled]="loadingLogout">
+        <ion-icon name="log-out-outline" slot="start"></ion-icon>
+        {{ loadingLogout ? 'Logging out...' : 'Logout' }}
+      </ion-button>
+    </ion-buttons>
+
   </ion-toolbar>
 </ion-header>
 
