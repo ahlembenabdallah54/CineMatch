@@ -26,8 +26,16 @@ export const routes: Routes = [
       import('./home/home.page').then((m) => m.HomePage),
   },
   {
+    path: 'admin',
+    loadComponent: () =>
+      import('./admin/admin.page').then(
+        (m) => m.AdminPage
+      ),
+  },
+  {
     path: '**',
     redirectTo: 'login',
   },
+
 
 ];

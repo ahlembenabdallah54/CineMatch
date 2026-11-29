@@ -61,11 +61,6 @@ export class LoginPage implements OnDestroy {
     return this.loginForm.controls.password;
   }
 
-  /**
-   * Forces the view to update right away. State changed after an `await`
-   * (the Firebase call) is not always rendered until the next user event,
-   * which is why the error only appeared after clicking another field.
-   */
   private refresh(): void {
     if (this.destroyed) {
       return;
@@ -73,33 +68,55 @@ export class LoginPage implements OnDestroy {
     this.cdr.detectChanges();
   }
 
-  async login(): Promise<void> {
-    // Show validation and authentication errors only after Login is clicked.
-    this.submitted = true;
-    this.errorMessage = '';
+  
+async login(): Promise<void> {
+  this.submitted = true;
+  this.errorMessage = '';
 
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-
-    this.loading = true;
-    this.refresh();
-
-    const email = this.email.value ?? '';
-    const password = this.password.value ?? '';
-
-    try {
-      await this.authService.login(email, password);
-      await this.router.navigateByUrl('/home');
-    } catch (error: any) {
-      this.errorMessage = this.getErrorMessage(error);
-    } finally {
-      this.loading = false;
-      // Display the error immediately
-      this.refresh();
-    }
+  if (this.loginForm.invalid) {
+    this.loginForm.markAllAsTouched();
+    return;
   }
+
+  this.loading = true;
+  this.refresh();
+
+  const email = this.email.value ?? '';
+  const password = this.password.value ?? '';
+
+  try {
+    console.log('1. Starting login...');
+
+    const user = await this.authService.login(email, password);
+
+    console.log('2. Firebase authentication successful:', user.uid);
+
+    const profile = await this.authService.getCurrentUserProfile();
+
+    console.log('3. Firestore profile:', profile);
+    console.log('4. User role:', profile?.['role']);
+
+    if (profile?.['role'] === 'admin') {
+      console.log('5. Redirecting to admin...');
+      await this.router.navigateByUrl('/admin', {
+        replaceUrl: true
+      });
+    } else {
+      console.log('5. Redirecting to home...');
+      await this.router.navigateByUrl('/home', {
+        replaceUrl: true
+      });
+    }
+
+  } catch (error: any) {
+    console.error('LOGIN ERROR:', error);
+    this.errorMessage = this.getErrorMessage(error);
+  } finally {
+    this.loading = false;
+    this.refresh();
+  }
+}
+
 
   ionViewWillEnter(): void {
     this.submitted = false;

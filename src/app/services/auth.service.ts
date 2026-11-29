@@ -1,5 +1,10 @@
 
-import { Injectable, inject } from '@angular/core';
+import {
+  Injectable,
+  inject,
+  EnvironmentInjector,
+  runInInjectionContext
+} from '@angular/core';
 
 import {
   Auth,
@@ -24,6 +29,10 @@ export class AuthService {
 
   private auth = inject(Auth);
   private firestore = inject(Firestore);
+  private injector = inject(EnvironmentInjector);
+
+  // Observe authentication state
+  readonly user$ = authState(this.auth);
 
   // REGISTER
   async register(
@@ -37,12 +46,13 @@ export class AuthService {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Firebase throws auth/email-already-in-use if the email exists.
-    // Do not catch that error here.
-    const credential = await createUserWithEmailAndPassword(
-      this.auth,
-      normalizedEmail,
-      password
+    const credential = await runInInjectionContext(
+      this.injector,
+      () => createUserWithEmailAndPassword(
+        this.auth,
+        normalizedEmail,
+        password
+      )
     );
 
     const userData = {
@@ -54,12 +64,20 @@ export class AuthService {
       photoDataUrl,
       role: 'user',
       isActive: true,
-      createdAt: serverTimestamp()
+      createdAt: runInInjectionContext(
+        this.injector,
+        () => serverTimestamp()
+      )
     };
 
-    await setDoc(
-      doc(this.firestore, 'users', credential.user.uid),
-      userData
+    const userDocument = runInInjectionContext(
+      this.injector,
+      () => doc(this.firestore, 'users', credential.user.uid)
+    );
+
+    await runInInjectionContext(
+      this.injector,
+      () => setDoc(userDocument, userData)
     );
 
     return credential.user;
@@ -68,25 +86,42 @@ export class AuthService {
   // LOGIN
   async login(email: string, password: string) {
 
-    const credential = await signInWithEmailAndPassword(
-      this.auth,
-      email.trim().toLowerCase(),
-      password
+    const credential = await runInInjectionContext(
+      this.injector,
+      () => signInWithEmailAndPassword(
+        this.auth,
+        email.trim().toLowerCase(),
+        password
+      )
     );
 
-    const userDocument = await getDoc(
-      doc(this.firestore, 'users', credential.user.uid)
+    const userDocument = runInInjectionContext(
+      this.injector,
+      () => doc(this.firestore, 'users', credential.user.uid)
     );
 
-    if (!userDocument.exists()) {
-      await signOut(this.auth);
+    const snapshot = await runInInjectionContext(
+      this.injector,
+      () => getDoc(userDocument)
+    );
+
+    if (!snapshot.exists()) {
+      await runInInjectionContext(
+        this.injector,
+        () => signOut(this.auth)
+      );
+
       throw new Error('User profile not found.');
     }
 
-    const userData = userDocument.data();
+    const userData = snapshot.data();
 
     if (userData['isActive'] === false) {
-      await signOut(this.auth);
+      await runInInjectionContext(
+        this.injector,
+        () => signOut(this.auth)
+      );
+
       throw new Error('Your account has been deactivated.');
     }
 
@@ -95,9 +130,12 @@ export class AuthService {
 
   // LOGOUT
   async logout(): Promise<void> {
-    await signOut(this.auth);
+    await runInInjectionContext(
+      this.injector,
+      () => signOut(this.auth)
+    );
   }
-  readonly user$ = authState(this.auth);
+
   // GET CURRENT USER PROFILE
   async getCurrentUserProfile() {
 
@@ -107,14 +145,20 @@ export class AuthService {
       return null;
     }
 
-    const userDocument = await getDoc(
-      doc(this.firestore, 'users', currentUser.uid)
+    const userDocument = runInInjectionContext(
+      this.injector,
+      () => doc(this.firestore, 'users', currentUser.uid)
     );
 
-    if (!userDocument.exists()) {
+    const snapshot = await runInInjectionContext(
+      this.injector,
+      () => getDoc(userDocument)
+    );
+
+    if (!snapshot.exists()) {
       return null;
     }
 
-    return userDocument.data();
+    return snapshot.data();
   }
 }

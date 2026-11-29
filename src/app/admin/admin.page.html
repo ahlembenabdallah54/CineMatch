@@ -1,0 +1,176 @@
+
+<ion-header>
+  <ion-toolbar>
+    <ion-title>CineMatch Admin</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button  (click)="logout()">
+        <ion-icon name="log-out-outline" slot="start"></ion-icon>
+        Logout
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="admin-container">
+
+    <!-- Dashboard heading -->
+    <div class="dashboard-heading">
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1>User Management</h1>
+      <p>Manage CineMatch users and their account status.</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <p>Total Users</p>
+          <h2>{{ totalUsers }}</h2>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card active-stat">
+        <ion-card-content>
+          <p>Active Users</p>
+          <h2>{{ activeUsers }}</h2>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card inactive-stat">
+        <ion-card-content>
+          <p>Deactivated</p>
+          <h2>{{ inactiveUsers }}</h2>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card admin-stat">
+        <ion-card-content>
+          <p>Administrators</p>
+          <h2>{{ adminCount }}</h2>
+        </ion-card-content>
+      </ion-card>
+
+    </div>
+
+    <!-- User list -->
+    <section class="users-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Registered Users</h2>
+          <p>View and manage user accounts.</p>
+        </div>
+
+        <ion-button
+          fill="outline"
+          size="small"
+          (click)="loadUsers()"
+          [disabled]="loading"
+        >
+          Refresh
+        </ion-button>
+      </div>
+
+      <!-- Search -->
+      <ion-searchbar
+        placeholder="Search by name or email..."
+        [(ngModel)]="searchTerm"
+        [debounce]="200"
+      ></ion-searchbar>
+
+      <!-- Error -->
+      <ion-note color="danger" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </ion-note>
+
+      <!-- Loading -->
+      <div class="loading-container" *ngIf="loading">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading users...</p>
+      </div>
+
+      <!-- User list -->
+      <ion-list *ngIf="!loading">
+
+        <ion-item
+          *ngFor="let user of filteredUsers"
+          class="user-item"
+        >
+          <ion-avatar slot="start">
+            <img
+              *ngIf="user.photoDataUrl"
+              [src]="user.photoDataUrl"
+              alt="User profile"
+            />
+
+            <div class="avatar-placeholder" *ngIf="!user.photoDataUrl">
+              {{ getInitials(user) }}
+            </div>
+          </ion-avatar>
+
+          <ion-label>
+            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+            <p>{{ user.email }}</p>
+
+            <div class="user-badges">
+              <ion-badge
+                [color]="user.role === 'admin' ? 'tertiary' : 'medium'"
+              >
+                {{ user.role }}
+              </ion-badge>
+
+              <ion-badge
+                [color]="user.isActive ? 'success' : 'danger'"
+              >
+                {{ user.isActive ? 'Active' : 'Deactivated' }}
+              </ion-badge>
+            </div>
+          </ion-label>
+
+          <ion-button
+            *ngIf="user.role !== 'admin'"
+            slot="end"
+            size="small"
+            [color]="user.isActive ? 'danger' : 'success'"
+            fill="outline"
+            [disabled]="updatingUserId !== null"
+            (click)="toggleUserStatus(user)"
+          >
+            <ng-container *ngIf="updatingUserId === user.uid">
+              <ion-spinner name="crescent"></ion-spinner>
+            </ng-container>
+
+            <ng-container *ngIf="updatingUserId !== user.uid">
+              {{ user.isActive ? 'Deactivate' : 'Activate' }}
+            </ng-container>
+          </ion-button>
+
+          <ion-badge
+            *ngIf="user.role === 'admin'"
+            slot="end"
+            color="tertiary"
+          >
+            Protected
+          </ion-badge>
+
+        </ion-item>
+
+        <div
+          class="empty-state"
+          *ngIf="filteredUsers.length === 0"
+        >
+          <h3>No users found</h3>
+          <p>Try another search term.</p>
+        </div>
+
+      </ion-list>
+
+    </section>
+
+  </div>
+
+</ion-content>
