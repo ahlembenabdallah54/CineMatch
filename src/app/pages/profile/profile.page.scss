@@ -1,10 +1,17 @@
-/* PAGE BACKGROUND */
+/* ==========================================
+   PAGE BACKGROUND
+========================================== */
+
 .profile-content {
   --background: #f7f5ff;
   color: #25213a;
 }
 
-/* LOADING & ERROR */
+
+/* ==========================================
+   LOADING & ERROR
+========================================== */
+
 .loading-container,
 .error-container {
   min-height: 60vh;
@@ -28,7 +35,11 @@
   }
 }
 
-/* MAIN CONTAINER */
+
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
 .profile-container {
   width: 100%;
   max-width: 850px;
@@ -36,7 +47,11 @@
   padding: 25px 20px 40px;
 }
 
-/* PROFILE HEADER */
+
+/* ==========================================
+   PROFILE HEADER
+========================================== */
+
 .profile-header {
   display: flex;
   flex-direction: column;
@@ -72,14 +87,15 @@
   font-weight: 700;
 }
 
-.profile-header h1 {
+.profile-header h2,
+.edit-header h2 {
   margin: 8px 0;
   font-size: 26px;
   font-weight: 700;
   color: #25213a;
 }
 
-.email {
+.profile-header p {
   color: #77718e;
   font-size: 14px;
   margin: 5px 0 15px;
@@ -95,8 +111,12 @@
   text-transform: capitalize;
 }
 
-/* INFORMATION CARDS */
-.info-card {
+
+/* ==========================================
+   INFORMATION CARDS
+========================================== */
+
+.profile-container ion-card {
   background: #ffffff !important;
   color: #25213a !important;
   margin: 15px 0;
@@ -105,21 +125,25 @@
   overflow: hidden;
 }
 
-.info-card ion-card-content {
+.profile-container ion-card-content {
   background: #ffffff !important;
   color: #25213a !important;
   padding: 24px;
 }
 
-.info-card h2 {
+.profile-container ion-card h3 {
   font-size: 18px;
   font-weight: 700;
   margin: 0 0 18px;
   color: #30264d !important;
 }
 
-/* INFORMATION ROWS */
-.info-item {
+
+/* ==========================================
+   INFORMATION ROWS
+========================================== */
+
+.info-row {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -127,61 +151,248 @@
   border-bottom: 1px solid #eeeaf6;
 }
 
-.info-item:last-child {
+.info-row:last-child {
   border-bottom: none;
 }
 
-.info-label {
+.info-row span {
   color: #8a839e !important;
   font-size: 13px;
   font-weight: 500;
 }
 
-.info-value {
+.info-row strong {
   color: #30264d !important;
   font-size: 15px;
   font-weight: 600;
   word-break: break-word;
 }
 
-.status-active {
+.active-status {
   color: #219653 !important;
-  font-size: 14px;
-  font-weight: 700;
 }
 
-.status-inactive {
+.inactive-status {
   color: #e53935 !important;
-  font-size: 14px;
-  font-weight: 700;
 }
 
-/* ACTION BUTTONS */
-.profile-actions {
+
+/* ==========================================
+   PROFILE ACTIONS
+========================================== */
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin: 25px 0;
 }
 
-.profile-actions ion-button {
-  margin: 12px 0;
+.action-buttons ion-button {
+  margin: 0;
   --border-radius: 12px;
   height: 48px;
   font-weight: 600;
   font-size: 14px;
 }
 
-.profile-actions ion-button[fill="outline"] {
+.action-buttons ion-button[fill="outline"] {
   --color: #7042d8;
   --border-color: #7042d8;
   --background: #ffffff;
 }
 
-.profile-actions ion-button[color="danger"] {
+.action-buttons ion-button[color="danger"] {
   --background: #e74c5b;
-  --background-hover: #d93b4a;
   --color: #ffffff;
 }
 
-/* RESPONSIVE DESIGN */
+
+/* ==========================================
+   EDIT HEADER
+========================================== */
+
+.edit-header {
+  text-align: center;
+  padding: 20px 10px 25px;
+}
+
+.edit-header h2 {
+  color: #30264d !important;
+}
+
+.edit-header p {
+  font-size: 14px;
+  color: #8a839e !important;
+  margin: 8px 0;
+}
+
+
+/* ==========================================
+   EDIT PHOTO SECTION
+========================================== */
+
+.edit-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.edit-avatar {
+  width: 135px;
+  height: 135px;
+  margin-bottom: 20px;
+}
+
+.edit-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.photo-buttons ion-button {
+  --border-radius: 10px;
+  --color: #7042d8;
+  --border-color: #7042d8;
+  --background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* ==========================================
+   CAMERA PREVIEW
+========================================== */
+
+.camera-container {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.camera-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 350px;
+  min-height: 220px;
+  object-fit: cover;
+  border-radius: 18px;
+  background: #171323;
+}
+
+.camera-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+
+/* ==========================================
+   FORM
+========================================== */
+
+.form-field {
+  margin-bottom: 22px;
+}
+
+.form-field:last-child {
+  margin-bottom: 0;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #51476d !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-field ion-input {
+  --background: #faf9ff;
+  --color: #30264d;
+  --placeholder-color: #a29ab7;
+  --padding-start: 14px;
+  --padding-end: 14px;
+
+  border: 1px solid #e5def5;
+  border-radius: 10px;
+  min-height: 48px;
+}
+
+.form-field ion-input:focus-within {
+  border-color: #8c65ff;
+}
+
+.form-field small {
+  display: block;
+  margin-top: 7px;
+  color: #938ba8 !important;
+  font-size: 12px;
+}
+
+
+/* ==========================================
+   EDIT ACTIONS
+========================================== */
+
+.edit-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.edit-actions ion-button {
+  margin: 0;
+  --border-radius: 12px;
+  height: 48px;
+}
+
+.edit-actions ion-button:first-child {
+  --background: #7c4dff;
+  --background-hover: #6938ec;
+  --color: #ffffff;
+}
+
+.edit-actions ion-button[fill="outline"] {
+  --background: transparent;
+  --color: #77718e;
+  --border-color: #c9c2d8;
+}
+
+
+/* ==========================================
+   ERRORS
+========================================== */
+
+.photo-error,
+.error-message {
+  text-align: center;
+  color: #e53935 !important;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
 @media (min-width: 768px) {
   .profile-container {
     padding: 35px 30px 50px;
@@ -191,26 +402,64 @@
     padding: 35px 20px;
   }
 
-  .info-card ion-card-content {
+  .profile-container ion-card-content {
     padding: 28px;
   }
 
-  .info-item {
+  .info-row {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
   }
 
-  .info-value {
+  .info-row strong {
     text-align: right;
   }
 
-  .profile-actions {
-    display: flex;
+  .action-buttons {
+    flex-direction: row;
     gap: 15px;
   }
 
-  .profile-actions ion-button {
+  .action-buttons ion-button {
     flex: 1;
+  }
+
+  .edit-actions {
+    flex-direction: row;
+  }
+
+  .edit-actions ion-button {
+    flex: 1;
+  }
+}
+
+
+/* ==========================================
+   SMALL MOBILE SCREENS
+========================================== */
+
+@media (max-width: 480px) {
+  .profile-container {
+    padding: 15px 12px 30px;
+  }
+
+  .profile-avatar {
+    width: 105px;
+    height: 105px;
+  }
+
+  .profile-header h2,
+  .edit-header h2 {
+    font-size: 23px;
+  }
+
+  .profile-container ion-card-content {
+    padding: 18px;
+  }
+
+  .camera-preview {
+    max-height: 280px;
+    min-height: 180px;
   }
 }

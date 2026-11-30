@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   inject,
@@ -18,6 +19,7 @@ import {
   doc,
   setDoc,
   getDoc,
+  updateDoc,
   serverTimestamp
 } from '@angular/fire/firestore';
 
@@ -107,6 +109,7 @@ export class AuthService {
     );
 
     if (!snapshot.exists()) {
+
       await runInInjectionContext(
         this.injector,
         () => signOut(this.auth)
@@ -118,6 +121,7 @@ export class AuthService {
     const userData = snapshot.data();
 
     if (userData['isActive'] === false) {
+
       await runInInjectionContext(
         this.injector,
         () => signOut(this.auth)
@@ -131,6 +135,7 @@ export class AuthService {
 
   // LOGOUT
   async logout(): Promise<void> {
+
     await runInInjectionContext(
       this.injector,
       () => signOut(this.auth)
@@ -162,5 +167,35 @@ export class AuthService {
     }
 
     return snapshot.data();
+  }
+
+  // UPDATE CURRENT USER PROFILE
+  async updateCurrentUserProfile(
+    firstName: string,
+    lastName: string,
+    age: number,
+    photoDataUrl: string
+  ): Promise<void> {
+
+    const currentUser = await firstValueFrom(this.user$);
+
+    if (!currentUser) {
+      throw new Error('No authenticated user.');
+    }
+
+    const userDocument = runInInjectionContext(
+      this.injector,
+      () => doc(this.firestore, 'users', currentUser.uid)
+    );
+
+    await runInInjectionContext(
+      this.injector,
+      () => updateDoc(userDocument, {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        age,
+        photoDataUrl
+      })
+    );
   }
 }

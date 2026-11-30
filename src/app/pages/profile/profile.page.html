@@ -6,44 +6,55 @@
 
 <ion-content class="profile-content">
 
+  <!-- LOADING -->
   <div *ngIf="loading" class="loading-container">
-    <ion-spinner></ion-spinner>
+    <ion-spinner name="crescent"></ion-spinner>
     <p>Loading profile...</p>
   </div>
 
-  <div *ngIf="errorMessage && !loading" class="error-container">
+  <!-- ERROR -->
+  <div *ngIf="!loading && errorMessage" class="error-container">
     <p>{{ errorMessage }}</p>
-    <ion-button (click)="loadProfile()">Try again</ion-button>
+
+    <ion-button (click)="loadProfile()">
+      Retry
+    </ion-button>
   </div>
 
-  <div *ngIf="user && !loading" class="profile-container">
+  <!-- PROFILE VIEW -->
+  <div *ngIf="!loading && user && !isEditing" class="profile-container">
 
-    <!-- Profile Header -->
+    <!-- PROFILE HEADER -->
     <div class="profile-header">
 
       <ion-avatar class="profile-avatar">
+
         <img
           *ngIf="user.photoDataUrl"
           [src]="user.photoDataUrl"
           alt="Profile photo"
         />
 
-        <div *ngIf="!user.photoDataUrl" class="avatar-placeholder">
+        <div
+          *ngIf="!user.photoDataUrl"
+          class="avatar-placeholder"
+        >
           {{ initials }}
         </div>
+
       </ion-avatar>
 
       <h1>{{ user.firstName }} {{ user.lastName }}</h1>
 
       <p class="email">{{ user.email }}</p>
 
-      <div class="role-badge">
+      <span class="role-badge">
         {{ user.role }}
-      </div>
+      </span>
 
     </div>
 
-    <!-- User Information -->
+    <!-- PERSONAL INFORMATION -->
     <ion-card class="info-card">
       <ion-card-content>
 
@@ -72,7 +83,7 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Account Information -->
+    <!-- ACCOUNT INFORMATION -->
     <ion-card class="info-card">
       <ion-card-content>
 
@@ -80,12 +91,12 @@
 
         <div class="info-item">
           <span class="info-label">Account Status</span>
-          <span class="status-active" *ngIf="user.isActive">
-            Active
-          </span>
 
-          <span class="status-inactive" *ngIf="!user.isActive">
-            Inactive
+          <span
+            [class.status-active]="user.isActive"
+            [class.status-inactive]="!user.isActive"
+          >
+            {{ user.isActive ? 'Active' : 'Inactive' }}
           </span>
         </div>
 
@@ -97,18 +108,261 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Actions -->
+    <!-- ACTIONS -->
     <div class="profile-actions">
 
-      <ion-button expand="block" fill="outline">
+      <ion-button
+        expand="block"
+        fill="outline"
+        (click)="startEditing()"
+      >
         Edit Profile
       </ion-button>
 
-      <ion-button expand="block" color="danger" (click)="logout()">
+      <ion-button
+        expand="block"
+        color="danger"
+        (click)="logout()"
+      >
         Logout
       </ion-button>
 
     </div>
+
+  </div>
+
+  <!-- EDIT PROFILE -->
+  <div
+    *ngIf="!loading && user && isEditing"
+    class="profile-container edit-container"
+  >
+
+    <!-- EDIT HEADER -->
+    <div class="edit-header">
+      <h1>Edit Profile</h1>
+      <p>Update your personal information</p>
+    </div>
+
+    <!-- PHOTO -->
+    <div class="edit-photo-section">
+
+      <ion-avatar class="profile-avatar edit-avatar">
+
+        <img
+          *ngIf="photoPreviewUrl"
+          [src]="photoPreviewUrl"
+          alt="Profile preview"
+        />
+
+        <div
+          *ngIf="!photoPreviewUrl"
+          class="avatar-placeholder"
+        >
+          {{ initials }}
+        </div>
+
+      </ion-avatar>
+
+      <!-- CAMERA PREVIEW -->
+      <div
+        *ngIf="cameraActive"
+        class="camera-container"
+      >
+
+        <video
+          #cameraPreview
+          autoplay
+          playsinline
+          muted
+          class="camera-preview"
+        ></video>
+
+        <!-- CAMERA ACTIONS -->
+        <div class="camera-actions">
+
+          <ion-button
+            color="success"
+            (click)="capturePhoto()"
+            [disabled]="cameraLoading || !cameraReady"
+          >
+            <ion-spinner
+              *ngIf="cameraLoading"
+              name="crescent"
+            ></ion-spinner>
+
+            <span *ngIf="!cameraLoading">
+              Capture Photo
+            </span>
+
+            <span *ngIf="cameraLoading">
+              Camera Loading...
+            </span>
+          </ion-button>
+
+          <ion-button
+            color="medium"
+            fill="outline"
+            (click)="stopCamera()"
+          >
+            Cancel Camera
+          </ion-button>
+
+        </div>
+
+      </div>
+
+      <!-- PHOTO BUTTONS -->
+      <div class="photo-buttons">
+
+        <!-- TAKE PHOTO -->
+        <ion-button
+          size="small"
+          fill="outline"
+          (click)="takePhoto()"
+          [disabled]="saving || cameraLoading"
+        >
+
+          <ion-spinner
+            *ngIf="cameraLoading"
+            name="crescent"
+          ></ion-spinner>
+
+          <ion-icon
+            *ngIf="!cameraLoading"
+            name="camera-outline"
+            slot="start"
+          ></ion-icon>
+
+          <span>
+            {{ cameraLoading ? 'Opening camera...' : 'Take Photo' }}
+          </span>
+
+        </ion-button>
+
+        <!-- GALLERY -->
+        <ion-button
+          size="small"
+          fill="outline"
+          (click)="chooseFromGallery()"
+          [disabled]="saving || cameraLoading"
+        >
+
+          <ion-icon
+            name="images-outline"
+            slot="start"
+          ></ion-icon>
+
+          Gallery
+
+        </ion-button>
+
+      </div>
+
+      <!-- PHOTO ERROR -->
+      <p
+        *ngIf="photoError"
+        class="photo-error"
+      >
+        {{ photoError }}
+      </p>
+
+    </div>
+
+    <!-- FORM -->
+    <ion-card class="info-card edit-card">
+      <ion-card-content>
+
+        <!-- FIRST NAME -->
+        <div class="form-field">
+          <label>First Name</label>
+
+          <ion-input
+            [(ngModel)]="editFirstName"
+            placeholder="Enter your first name"
+            [disabled]="saving"
+          ></ion-input>
+        </div>
+
+        <!-- LAST NAME -->
+        <div class="form-field">
+          <label>Last Name</label>
+
+          <ion-input
+            [(ngModel)]="editLastName"
+            placeholder="Enter your last name"
+            [disabled]="saving"
+          ></ion-input>
+        </div>
+
+        <!-- AGE -->
+        <div class="form-field">
+          <label>Age</label>
+
+          <ion-input
+            type="number"
+            [(ngModel)]="editAge"
+            placeholder="Enter your age"
+            [disabled]="saving"
+          ></ion-input>
+        </div>
+
+        <!-- EMAIL -->
+        <div class="form-field">
+          <label>Email</label>
+
+          <ion-input
+            [value]="user.email"
+            readonly
+            disabled
+          ></ion-input>
+
+          <small>Email cannot be changed here.</small>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- BUTTONS -->
+    <div class="profile-actions edit-actions">
+
+      <!-- SAVE -->
+      <ion-button
+        expand="block"
+        (click)="saveProfile()"
+        [disabled]="saving || cameraLoading"
+      >
+
+        <ion-spinner
+          *ngIf="saving"
+          name="crescent"
+        ></ion-spinner>
+
+        <span *ngIf="!saving">
+          Save Changes
+        </span>
+
+      </ion-button>
+
+      <!-- CANCEL EDITING -->
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="medium"
+        (click)="cancelEditing()"
+        [disabled]="saving"
+      >
+        Cancel
+      </ion-button>
+
+    </div>
+
+    <!-- SAVE ERROR -->
+    <p
+      *ngIf="saveError"
+      class="error-message"
+    >
+      {{ saveError }}
+    </p>
 
   </div>
 
