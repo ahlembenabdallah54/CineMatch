@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   inject,
@@ -21,6 +20,8 @@ import {
   getDoc,
   serverTimestamp
 } from '@angular/fire/firestore';
+
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -139,7 +140,8 @@ export class AuthService {
   // GET CURRENT USER PROFILE
   async getCurrentUserProfile() {
 
-    const currentUser = this.auth.currentUser;
+    // Wait for Firebase to restore authentication state
+    const currentUser = await firstValueFrom(this.user$);
 
     if (!currentUser) {
       return null;

@@ -2,10 +2,11 @@ import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
   },
-   {
+  {
     path: 'login',
     loadComponent: () =>
       import('./login/login.page').then((m) => m.LoginPage),
@@ -16,11 +17,6 @@ export const routes: Routes = [
       import('./register/register.page').then((m) => m.RegisterPage),
   },
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
-  {
     path: 'home',
     loadComponent: () =>
       import('./home/home.page').then((m) => m.HomePage),
@@ -28,14 +24,15 @@ export const routes: Routes = [
   {
     path: 'admin',
     loadComponent: () =>
-      import('./admin/admin.page').then(
-        (m) => m.AdminPage
-      ),
+      import('./admin/admin.page').then((m) => m.AdminPage),
+  },
+  {
+    path: 'profile',
+    loadComponent: () =>
+      import('./pages/profile/profile.page').then((m) => m.ProfilePage),
   },
   {
     path: '**',
     redirectTo: 'login',
   },
-
-
 ];

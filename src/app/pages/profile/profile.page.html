@@ -1,0 +1,115 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>My Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="profile-content">
+
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Loading profile...</p>
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="error-container">
+    <p>{{ errorMessage }}</p>
+    <ion-button (click)="loadProfile()">Try again</ion-button>
+  </div>
+
+  <div *ngIf="user && !loading" class="profile-container">
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+
+      <ion-avatar class="profile-avatar">
+        <img
+          *ngIf="user.photoDataUrl"
+          [src]="user.photoDataUrl"
+          alt="Profile photo"
+        />
+
+        <div *ngIf="!user.photoDataUrl" class="avatar-placeholder">
+          {{ initials }}
+        </div>
+      </ion-avatar>
+
+      <h1>{{ user.firstName }} {{ user.lastName }}</h1>
+
+      <p class="email">{{ user.email }}</p>
+
+      <div class="role-badge">
+        {{ user.role }}
+      </div>
+
+    </div>
+
+    <!-- User Information -->
+    <ion-card class="info-card">
+      <ion-card-content>
+
+        <h2>Personal Information</h2>
+
+        <div class="info-item">
+          <span class="info-label">First Name</span>
+          <span class="info-value">{{ user.firstName }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Last Name</span>
+          <span class="info-value">{{ user.lastName }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Age</span>
+          <span class="info-value">{{ user.age }} years old</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <span class="info-value">{{ user.email }}</span>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Account Information -->
+    <ion-card class="info-card">
+      <ion-card-content>
+
+        <h2>Account Information</h2>
+
+        <div class="info-item">
+          <span class="info-label">Account Status</span>
+          <span class="status-active" *ngIf="user.isActive">
+            Active
+          </span>
+
+          <span class="status-inactive" *ngIf="!user.isActive">
+            Inactive
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Account Type</span>
+          <span class="info-value">{{ user.role }}</span>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Actions -->
+    <div class="profile-actions">
+
+      <ion-button expand="block" fill="outline">
+        Edit Profile
+      </ion-button>
+
+      <ion-button expand="block" color="danger" (click)="logout()">
+        Logout
+      </ion-button>
+
+    </div>
+
+  </div>
+
+</ion-content>
