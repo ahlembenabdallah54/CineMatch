@@ -1,0 +1,155 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>CineMatch 🎬</ion-title>
+
+    <ion-button slot="end" fill="clear" (click)="goBack()">
+      <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+      Back
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="details-content">
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading movie details... 🎬</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (error || !movie) {
+    <div class="error-container">
+      <h2>😕 Movie not found</h2>
+      <p>We couldn't load the details of this movie.</p>
+
+      <ion-button (click)="goBack()">
+        Back to movies
+      </ion-button>
+    </div>
+  }
+
+  <!-- Movie details -->
+  @else {
+
+    <!-- Backdrop -->
+    <div class="movie-hero">
+
+      @if (movie.backdrop_path) {
+        <img
+          [src]="getBackdropUrl()"
+          [alt]="movie.title"
+          class="backdrop-image"
+        />
+      }
+
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+
+        <img
+          [src]="getPosterUrl()"
+          [alt]="movie.title"
+          class="movie-poster"
+        />
+
+        <div class="hero-info">
+
+          <h1>{{ movie.title }}</h1>
+
+          @if (movie.tagline) {
+            <p class="tagline">{{ movie.tagline }}</p>
+          }
+
+          <div class="movie-rating">
+            ⭐ {{ movie.vote_average | number:'1.1-1' }}/10
+          </div>
+
+          <div class="movie-meta">
+
+            @if (movie.release_date) {
+              <span>{{ movie.release_date.substring(0, 4) }}</span>
+            }
+
+            <span>{{ formatRuntime(movie.runtime) }}</span>
+
+            <span>{{ movie.status }}</span>
+
+          </div>
+
+          <!-- Genres -->
+          @if (movie.genres.length > 0) {
+            <div class="genres">
+
+              @for (genre of movie.genres; track genre.id) {
+                <span class="genre-badge">
+                  {{ genre.name }}
+                </span>
+              }
+
+            </div>
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Overview -->
+    <section class="overview-section">
+
+      <h2>📖 Overview</h2>
+
+      @if (movie.overview) {
+        <p>{{ movie.overview }}</p>
+      } @else {
+        <p>No overview available for this movie.</p>
+      }
+
+    </section>
+
+    <!-- Movie information -->
+    <section class="additional-info">
+
+      <h2>🎬 Movie Information</h2>
+
+      <div class="info-grid">
+
+        <div class="info-card">
+          <span class="info-label">Release date</span>
+          <strong>
+            {{ movie.release_date || 'N/A' }}
+          </strong>
+        </div>
+
+        <div class="info-card">
+          <span class="info-label">Runtime</span>
+          <strong>
+            {{ formatRuntime(movie.runtime) }}
+          </strong>
+        </div>
+
+        <div class="info-card">
+          <span class="info-label">Rating</span>
+          <strong>
+            ⭐ {{ movie.vote_average | number:'1.1-1' }}/10
+          </strong>
+        </div>
+
+        <div class="info-card">
+          <span class="info-label">Status</span>
+          <strong>
+            {{ movie.status || 'N/A' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </section>
+
+  }
+
+</ion-content>

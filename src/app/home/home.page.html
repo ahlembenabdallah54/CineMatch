@@ -69,7 +69,14 @@
 
         @for (movie of movies; track movie.id) {
 
-          <div class="movie-card">
+          <div
+            class="movie-card"
+            (click)="openMovieDetails(movie.id)"
+            (keydown.enter)="openMovieDetails(movie.id)"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="'View details for ' + movie.title"
+          >
 
             <img
               [src]="movieService.getPosterUrl(movie.poster_path)"

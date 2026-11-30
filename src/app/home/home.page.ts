@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -51,6 +51,7 @@ export class HomePage implements OnInit, OnDestroy {
 
   private authService = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   movieService = inject(MovieService);
 
@@ -74,6 +75,7 @@ export class HomePage implements OnInit, OnDestroy {
 
       switchMap((query) => {
         this.loadingMovies = true;
+        this.cdr.detectChanges();
 
         if (!query.trim()) {
           this.isSearching = false;
@@ -88,12 +90,18 @@ export class HomePage implements OnInit, OnDestroy {
         this.movies = response.results;
         this.loadingMovies = false;
 
+        this.cdr.detectChanges();
+
         console.log('Movies loaded:', response.results);
+        console.log('Loading state:', this.loadingMovies);
+        console.log('Movies count:', this.movies.length);
       },
       error: (error) => {
         console.error('Movie API error:', error);
         this.movies = [];
         this.loadingMovies = false;
+
+        this.cdr.detectChanges();
       }
     });
   }
@@ -118,12 +126,18 @@ export class HomePage implements OnInit, OnDestroy {
         this.movies = response.results;
         this.loadingMovies = false;
 
+        this.cdr.detectChanges();
+
         console.log('Popular movies:', response.results);
+        console.log('Loading state:', this.loadingMovies);
+        console.log('Movies count:', this.movies.length);
       },
       error: (error) => {
         console.error('Popular movies API error:', error);
         this.movies = [];
         this.loadingMovies = false;
+
+        this.cdr.detectChanges();
       }
     });
   }
@@ -133,6 +147,11 @@ export class HomePage implements OnInit, OnDestroy {
     this.searchQuery = '';
     this.isSearching = false;
     this.searchSubject.next('');
+  }
+
+  // Open movie details
+  openMovieDetails(movieId: number): void {
+    this.router.navigate(['/movie-details', movieId]);
   }
 
   // Logout

@@ -8,28 +8,27 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    loadComponent: () =>
-      import('./login/login.page').then((m) => m.LoginPage),
+    loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
-    loadComponent: () =>
-      import('./register/register.page').then((m) => m.RegisterPage),
+    loadComponent: () => import('./register/register.page').then((m) => m.RegisterPage),
   },
   {
     path: 'home',
-    loadComponent: () =>
-      import('./home/home.page').then((m) => m.HomePage),
+    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
     path: 'admin',
-    loadComponent: () =>
-      import('./admin/admin.page').then((m) => m.AdminPage),
+    loadComponent: () => import('./admin/admin.page').then((m) => m.AdminPage),
   },
   {
     path: 'profile',
-    loadComponent: () =>
-      import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+    loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'movie-details/:id',
+    loadComponent: () => import('./pages/movie-details/movie-details.page').then((m) => m.MovieDetailsPage),
   },
   {
     path: '**',

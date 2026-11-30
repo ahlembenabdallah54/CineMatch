@@ -3,6 +3,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+export interface Genre {
+  id: number;
+  name: string;
+}
+
 export interface Movie {
   id: number;
   title: string;
@@ -12,6 +17,13 @@ export interface Movie {
   release_date: string;
   vote_average: number;
   genre_ids: number[];
+}
+
+export interface MovieDetails extends Movie {
+  runtime: number | null;
+  genres: Genre[];
+  tagline: string;
+  status: string;
 }
 
 export interface MovieResponse {
@@ -56,12 +68,12 @@ export class MovieService {
     );
   }
 
-  // Get movie details
-  getMovieDetails(movieId: number): Observable<Movie> {
+  // Get complete movie details
+  getMovieDetails(movieId: number): Observable<MovieDetails> {
     const params = new HttpParams()
       .set('api_key', this.apiKey);
 
-    return this.http.get<Movie>(
+    return this.http.get<MovieDetails>(
       `${this.baseUrl}/movie/${movieId}`,
       { params }
     );
