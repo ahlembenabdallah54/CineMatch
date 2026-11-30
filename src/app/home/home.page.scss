@@ -1,27 +1,263 @@
-#container {
+/* ================================
+   CINE MATCH - HOME PAGE
+================================ */
+
+.home-content {
+  --background: #0f0f14;
+  color: #ffffff;
+}
+
+/* Welcome section */
+.welcome-section {
+  padding: 28px 24px 20px;
+
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    color: #ffffff;
+  }
+
+  p {
+    font-size: 15px;
+    color: #a1a1aa;
+    margin: 0;
+  }
+}
+
+/* ================================
+   SEARCH
+================================ */
+
+.search-section {
+  padding: 0 24px 24px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  background: #1b1b23;
+  border: 1px solid #30303a;
+  border-radius: 12px;
+
+  padding: 8px 10px 8px 16px;
+
+  transition: border-color 0.2s ease;
+
+  &:focus-within {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+  }
+
+  ion-icon {
+    font-size: 20px;
+    color: #a1a1aa;
+    flex-shrink: 0;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: #ffffff;
+    font-size: 15px;
+
+    &::placeholder {
+      color: #71717a;
+    }
+  }
+}
+
+/* Clear button */
+.clear-search {
+  background: transparent;
+  border: none;
+  color: #a1a1aa;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+/* Search button */
+.search-button {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  color: #ffffff;
+
+  border: none;
+  border-radius: 8px;
+
+  padding: 10px 18px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+/* ================================
+   MOVIES SECTION
+================================ */
+
+.movies-section {
+  padding: 0 24px 30px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+  }
+}
+
+/* Movie grid */
+.movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 24px;
+}
+
+/* Movie card */
+.movie-card {
+  background: #1b1b23;
+  border-radius: 14px;
+  overflow: hidden;
+
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(139, 92, 246, 0.15);
+  }
+}
+
+/* Poster */
+.movie-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  background: #252530;
+}
+
+/* Movie information */
+.movie-info {
+  padding: 12px;
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 10px;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    min-height: 38px;
+  }
+}
+
+/* Rating and year */
+.movie-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.rating {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.release-year {
+  color: #a1a1aa;
+}
+
+/* Loading and empty states */
+.loading-message {
   text-align: center;
-
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
-}
-
-#container p {
+  padding: 50px 20px;
+  color: #a1a1aa;
   font-size: 16px;
-  line-height: 22px;
-
-  color: #8c8c8c;
-
-  margin: 0;
 }
 
-#container a {
-  text-decoration: none;
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 768px) {
+  .welcome-section {
+    padding: 24px 16px 18px;
+
+    h1 {
+      font-size: 24px;
+    }
+  }
+
+  .search-section {
+    padding: 0 16px 20px;
+  }
+
+  .search-box {
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .search-button {
+    padding: 9px 12px;
+  }
+
+  .movies-section {
+    padding: 0 16px 24px;
+  }
+
+  .movies-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .movie-info {
+    padding: 10px;
+
+    h3 {
+      font-size: 14px;
+    }
+  }
+}
+
+@media (min-width: 1200px) {
+  .movies-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
