@@ -1,76 +1,147 @@
-<ion-header>
+<ion-header class="home-header" [translucent]="false">
   <ion-toolbar>
-    <ion-title>CineMatch 🎬</ion-title>
 
-    <ion-buttons slot="end">
-      <ion-button (click)="logout()" [disabled]="loadingLogout">
-        <ion-icon name="log-out-outline" slot="start"></ion-icon>
-        {{ loadingLogout ? 'Logging out...' : 'Logout' }}
-      </ion-button>
-    </ion-buttons>
+    <nav class="navbar" aria-label="Main navigation">
+
+      <!-- Brand -->
+      <div class="brand" aria-label="CineMatch">
+
+        <svg
+          class="brand-logo"
+          viewBox="0 0 40 40"
+          width="40"
+          height="40"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="cmLogoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8b5cf6" />
+              <stop offset="1" stop-color="#ec4899" />
+            </linearGradient>
+            <clipPath id="cmLogoLens">
+              <circle cx="15.5" cy="20" r="9" />
+            </clipPath>
+          </defs>
+
+          <rect width="40" height="40" rx="12" fill="url(#cmLogoBg)" />
+
+          <!-- Two overlapping circles: two tastes that match -->
+          <circle cx="15.5" cy="20" r="9" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.9" />
+          <circle cx="24.5" cy="20" r="9" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.9" />
+
+          <!-- Shared area, filled -->
+          <circle cx="24.5" cy="20" r="9" fill="#ffffff" clip-path="url(#cmLogoLens)" />
+
+          <!-- Play button in the shared area -->
+          <path d="M18.2 16.6 L18.2 23.4 L23.4 20 Z" fill="#8b5cf6" />
+        </svg>
+
+        <span class="brand-name">Cine<span class="brand-name-accent">Match</span></span>
+
+      </div>
+
+      <!-- Automatic movie search -->
+      <div class="search-box">
+
+        <ion-icon name="search-outline"></ion-icon>
+
+        <input
+          type="text"
+          placeholder="Search for movies..."
+          aria-label="Search for movies"
+          [ngModel]="searchQuery"
+          (ngModelChange)="onSearchChange($event)"
+        />
+
+        @if (searchQuery) {
+          <button
+            class="clear-search"
+            type="button"
+            (click)="clearSearch()"
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+        }
+
+      </div>
+
+      <!-- Right side: user + actions -->
+      <div class="header-right">
+
+        @if (userName || userPhoto) {
+          <div class="user-chip">
+
+            @if (userPhoto) {
+              <img class="user-avatar" [src]="userPhoto" [alt]="userName || 'Profile photo'" />
+            } @else {
+              <span class="user-avatar user-avatar--initial" aria-hidden="true">{{ userInitial }}</span>
+            }
+
+            @if (userName) {
+              <span class="user-text">
+                <span class="user-name">{{ userName }}</span>
+                <span class="user-role">{{ userRole === 'admin' ? 'Admin' : 'Member' }}</span>
+              </span>
+            }
+
+          </div>
+        }
+
+        <ion-buttons class="header-actions">
+
+          <!-- Theme toggle -->
+          <ion-button
+            class="glass-btn glass-btn--round"
+            fill="clear"
+            (click)="toggleTheme()"
+            aria-label="Toggle theme"
+          >
+            <ion-icon
+              [name]="themeService.isDarkMode ? 'sunny-outline' : 'moon-outline'"
+              slot="icon-only"
+            ></ion-icon>
+          </ion-button>
+
+          <!-- Logout -->
+          <ion-button
+            class="glass-btn glass-btn--pill"
+            fill="clear"
+            (click)="logout()"
+            [disabled]="loadingLogout"
+            aria-label="Logout"
+          >
+            <ion-icon name="log-out-outline" slot="start"></ion-icon>
+            <span class="btn-label">{{ loadingLogout ? 'Logging out...' : 'Logout' }}</span>
+          </ion-button>
+
+        </ion-buttons>
+
+      </div>
+
+    </nav>
+
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="home-content">
 
-  <!-- Welcome section -->
-  <div class="welcome-section">
-    <h1>Discover your next movie 🍿</h1>
-    <p>Explore movies everyone is watching.</p>
-  </div>
+  <div class="home-shell">
 
-  <!-- Automatic movie search -->
-  <div class="search-section">
-    <div class="search-box">
-
-      <ion-icon name="search-outline"></ion-icon>
-
-      <input
-        type="text"
-        placeholder="Search for movies..."
-        [ngModel]="searchQuery"
-        (ngModelChange)="onSearchChange($event)"
-      />
-
-      @if (searchQuery) {
-        <button
-          class="clear-search"
-          type="button"
-          (click)="clearSearch()"
-          aria-label="Clear search"
-        >
-          ✕
-        </button>
-      }
-
-    </div>
-  </div>
-
-  <!-- Movies section -->
-  <section class="movies-section">
-
-    <div class="section-header">
-      <h2>
-        {{ isSearching ? '🔎 Search Results' : '🔥 Popular Movies' }}
-      </h2>
+    <!-- Welcome section -->
+    <div class="welcome-section">
+      <h1>Discover your next movie 🍿</h1>
+      <p>Explore movies everyone is watching.</p>
     </div>
 
-    <!-- Loading -->
-    @if (loadingMovies) {
-      <div class="loading-message">
-        <p>Loading movies... 🎬</p>
-      </div>
-    }
+    <!-- Featured row (first two popular movies, hidden while searching) -->
+    @if (!isSearching && !loadingMovies && movies.length >= 2) {
+      <section class="hero-row" aria-label="Featured movies">
 
-    <!-- Movies loaded -->
-    @else if (movies.length > 0) {
+        @for (movie of movies.slice(0, 2); track movie.id; let i = $index) {
 
-      <div class="movies-grid">
-
-        @for (movie of movies; track movie.id) {
-
-          <div
-            class="movie-card"
+          <article
+            class="hero-card"
             (click)="openMovieDetails(movie.id)"
             (keydown.enter)="openMovieDetails(movie.id)"
             tabindex="0"
@@ -79,54 +150,160 @@
           >
 
             <img
+              class="hero-bg"
               [src]="movieService.getPosterUrl(movie.poster_path)"
-              [alt]="movie.title"
-              class="movie-poster"
+              alt=""
+              aria-hidden="true"
             />
 
-            <div class="movie-info">
+            <div class="hero-content">
+              <span class="hero-badge">#{{ i + 1 }} Popular</span>
 
-              <h3>{{ movie.title }}</h3>
+              <h2 class="hero-title">{{ movie.title }}</h2>
 
-              <div class="movie-meta">
-
-                <span class="rating">
-                  ⭐ {{ movie.vote_average | number:'1.1-1' }}
+              <div class="hero-meta">
+                @if (movie.vote_average > 0) {
+                  <span class="hero-rating">
+                    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                      <path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    {{ movie.vote_average | number:'1.1-1' }}
+                  </span>
+                }
+                <span class="hero-year">
+                  {{ movie.release_date ? movie.release_date.substring(0, 4) : 'N/A' }}
                 </span>
+              </div>
 
-                <span class="release-year">
-                  {{
-                    movie.release_date
-                      ? movie.release_date.substring(0, 4)
-                      : 'N/A'
-                  }}
-                </span>
+              <span class="hero-cta">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path fill="currentColor" d="M8 5v14l11-7z"/>
+                </svg>
+                View details
+              </span>
+            </div>
+
+            <img
+              class="hero-poster"
+              [src]="movieService.getPosterUrl(movie.poster_path)"
+              [alt]="movie.title"
+            />
+
+          </article>
+
+        }
+
+      </section>
+    }
+
+    <!-- Movies section -->
+    <section class="movies-section">
+
+      <div class="section-header">
+        <h2>
+          {{ isSearching ? '🔎 Search Results' : '🔥 Popular Movies' }}
+        </h2>
+
+        @if (!loadingMovies && movies.length > 0) {
+          <span class="count-pill">{{ movies.length }} movies</span>
+        }
+      </div>
+
+      <!-- Loading -->
+      @if (loadingMovies) {
+        <div class="movies-grid" role="status" aria-busy="true">
+          <span class="sr-only">Loading movies...</span>
+
+          @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track n) {
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-poster"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-line--short"></div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Movies loaded -->
+      @else if (movies.length > 0) {
+
+        <div class="movies-grid">
+
+          @for (movie of movies; track movie.id; let i = $index) {
+
+            <div
+              class="movie-card"
+              [style.animation-delay.ms]="(i % 12) * 35"
+              (click)="openMovieDetails(movie.id)"
+              (keydown.enter)="openMovieDetails(movie.id)"
+              tabindex="0"
+              role="button"
+              [attr.aria-label]="'View details for ' + movie.title"
+            >
+
+              <div class="poster-wrap">
+                <img
+                  [src]="movieService.getPosterUrl(movie.poster_path)"
+                  [alt]="movie.title"
+                  class="movie-poster"
+                  loading="lazy"
+                />
+
+                @if (movie.vote_average > 0) {
+                  <span class="rating">
+                    <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                      <path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    {{ movie.vote_average | number:'1.1-1' }}
+                  </span>
+                }
+              </div>
+
+              <div class="movie-info">
+
+                <h3>{{ movie.title }}</h3>
+
+                <div class="movie-meta">
+                  <span class="release-year">
+                    {{
+                      movie.release_date
+                        ? movie.release_date.substring(0, 4)
+                        : 'N/A'
+                    }}
+                  </span>
+                </div>
 
               </div>
 
             </div>
 
-          </div>
+          }
 
-        }
+        </div>
 
-      </div>
+      }
 
-    }
+      <!-- Empty state -->
+      @else {
+        <div class="loading-message">
+          <p>
+            {{
+              isSearching
+                ? 'No movies found 😕'
+                : 'Unable to load movies 😕'
+            }}
+          </p>
 
-    <!-- Empty state -->
-    @else {
-      <div class="loading-message">
-        <p>
-          {{
-            isSearching
-              ? 'No movies found 😕'
-              : 'Unable to load movies 😕'
-          }}
-        </p>
-      </div>
-    }
+          @if (isSearching) {
+            <button type="button" class="empty-action" (click)="clearSearch()">
+              Clear search
+            </button>
+          }
+        </div>
+      }
 
-  </section>
+    </section>
+
+  </div>
 
 </ion-content>

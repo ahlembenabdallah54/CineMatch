@@ -1,2 +1,156 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+/*
+ * CineMatch Theme System
+ * Light & Dark Mode
+ */
+
+/* =========================
+   LIGHT MODE (DEFAULT)
+========================= */
+
+:root {
+  /* Brand colors */
+  --cinematch-primary: #8b5cf6;
+  --cinematch-primary-light: #a78bfa;
+  --cinematch-primary-dark: #7c3aed;
+  --cinematch-secondary: #6366f1;
+  --cinematch-accent: #ec4899;
+
+  /* Backgrounds */
+  --cinematch-background: #f5f5f9;
+  --cinematch-surface: #ffffff;
+  --cinematch-surface-secondary: #eeeeF5;
+
+  /* Text */
+  --cinematch-text-primary: #171722;
+  --cinematch-text-secondary: #666675;
+  --cinematch-text-muted: #9999a8;
+
+  /* Borders & shadows */
+  --cinematch-border: rgba(23, 23, 34, 0.08);
+  --cinematch-shadow: 0 8px 30px rgba(23, 23, 34, 0.08);
+
+  /* Glass effect */
+  --cinematch-glass: rgba(255, 255, 255, 0.7);
+  --cinematch-glass-border: rgba(255, 255, 255, 0.5);
+
+  /* Glass redesign tokens (light) */
+  --cinematch-glass-strong: rgba(255, 255, 255, 0.85);
+  --cinematch-glass-blur: 28px;
+  --cinematch-panel: rgba(255, 255, 255, 0.22);
+  --cinematch-panel-border: rgba(255, 255, 255, 0.7);
+  --cinematch-header-bg: rgba(255, 255, 255, 0.35);
+  --cinematch-hero-overlay: linear-gradient(100deg, rgba(76, 44, 160, 0.82) 0%, rgba(99, 102, 241, 0.45) 60%, rgba(236, 72, 153, 0.2) 100%);
+  --cinematch-app-bg:
+    radial-gradient(50% 45% at 8% 6%, rgba(139, 92, 246, 0.55), transparent 65%),
+    radial-gradient(45% 40% at 95% 15%, rgba(236, 72, 153, 0.4), transparent 65%),
+    radial-gradient(55% 50% at 60% 100%, rgba(99, 102, 241, 0.45), transparent 65%),
+    linear-gradient(160deg, #dfe3fb 0%, #eadcf7 50%, #f3e6f3 100%);
+
+  /* Ionic colors */
+  --ion-background-color: var(--cinematch-background);
+  --ion-background-color-rgb: 245, 245, 249;
+
+  --ion-text-color: var(--cinematch-text-primary);
+  --ion-text-color-rgb: 23, 23, 34;
+
+  --ion-card-background: var(--cinematch-surface);
+
+  --ion-toolbar-background: var(--cinematch-surface);
+  --ion-toolbar-color: var(--cinematch-text-primary);
+
+  --ion-item-background: var(--cinematch-surface);
+  --ion-item-color: var(--cinematch-text-primary);
+
+  --ion-color-primary: var(--cinematch-primary);
+  --ion-color-primary-rgb: 139, 92, 246;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #7c52d8;
+  --ion-color-primary-tint: #9870f7;
+
+  /* Global design */
+  --cinematch-radius-sm: 10px;
+  --cinematch-radius-md: 16px;
+  --cinematch-radius-lg: 24px;
+  --cinematch-radius-xl: 32px;
+
+  --cinematch-transition: 0.3s ease;
+}
+
+
+/* =========================
+   DARK MODE
+========================= */
+
+body.dark {
+
+  /* Backgrounds */
+  --cinematch-background: #080811;
+  --cinematch-surface: #171722;
+  --cinematch-surface-secondary: #222231;
+
+  /* Text */
+  --cinematch-text-primary: #f5f5f7;
+  --cinematch-text-secondary: #a1a1aa;
+  --cinematch-text-muted: #71717a;
+
+  /* Borders & shadows */
+  --cinematch-border: rgba(255, 255, 255, 0.08);
+  --cinematch-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+
+  /* Glass effect */
+  --cinematch-glass: rgba(255, 255, 255, 0.06);
+  --cinematch-glass-border: rgba(255, 255, 255, 0.1);
+
+  /* Glass redesign tokens (dark) */
+  --cinematch-glass-strong: rgba(255, 255, 255, 0.14);
+  --cinematch-panel: rgba(255, 255, 255, 0.05);
+  --cinematch-panel-border: rgba(255, 255, 255, 0.1);
+  --cinematch-header-bg: rgba(12, 12, 24, 0.55);
+  --cinematch-hero-overlay: linear-gradient(100deg, rgba(20, 14, 52, 0.88) 0%, rgba(60, 40, 140, 0.5) 60%, rgba(236, 72, 153, 0.15) 100%);
+  --cinematch-app-bg:
+    radial-gradient(55% 45% at 10% 5%, rgba(139, 92, 246, 0.35), transparent 65%),
+    radial-gradient(45% 40% at 92% 18%, rgba(236, 72, 153, 0.18), transparent 65%),
+    radial-gradient(60% 50% at 70% 100%, rgba(99, 102, 241, 0.3), transparent 65%),
+    linear-gradient(160deg, #0b0b1c 0%, #080811 100%);
+
+  /* Ionic colors */
+  --ion-background-color: var(--cinematch-background);
+  --ion-background-color-rgb: 8, 8, 17;
+
+  --ion-text-color: var(--cinematch-text-primary);
+  --ion-text-color-rgb: 245, 245, 247;
+
+  --ion-card-background: var(--cinematch-surface);
+
+  --ion-toolbar-background: var(--cinematch-surface);
+  --ion-toolbar-color: var(--cinematch-text-primary);
+
+  --ion-item-background: var(--cinematch-surface);
+  --ion-item-color: var(--cinematch-text-primary);
+
+  /* Primary purple stays consistent */
+  --ion-color-primary: var(--cinematch-primary);
+  --ion-color-primary-rgb: 139, 92, 246;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #7c52d8;
+  --ion-color-primary-tint: #9870f7;
+}
+
+
+/* =========================
+   GLOBAL TRANSITIONS
+========================= */
+
+body,
+ion-content,
+ion-toolbar,
+ion-card,
+ion-item,
+ion-button {
+  transition:
+    background-color var(--cinematch-transition),
+    color var(--cinematch-transition),
+    border-color var(--cinematch-transition);
+}

@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import {
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonContent,
   IonButtons,
   IonButton,
@@ -14,10 +13,16 @@ import {
 
 import { AuthService } from '../services/auth.service';
 import { MovieService, Movie } from '../services/movie';
+import { ThemeService } from '../services/theme.service';
 import { Router } from '@angular/router';
 
 import { addIcons } from 'ionicons';
-import { logOutOutline, searchOutline } from 'ionicons/icons';
+import {
+  logOutOutline,
+  searchOutline,
+  moonOutline,
+  sunnyOutline
+} from 'ionicons/icons';
 
 import {
   Subject,
@@ -38,7 +43,6 @@ import {
     IonButtons,
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonContent,
     DecimalPipe
   ],
@@ -46,7 +50,12 @@ import {
 export class HomePage implements OnInit, OnDestroy {
 
   constructor() {
-    addIcons({ logOutOutline, searchOutline });
+    addIcons({
+      logOutOutline,
+      searchOutline,
+      moonOutline,
+      sunnyOutline
+    });
   }
 
   private authService = inject(AuthService);
@@ -54,6 +63,9 @@ export class HomePage implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   movieService = inject(MovieService);
+
+  // Theme service
+  themeService = inject(ThemeService);
 
   loadingLogout = false;
   loadingMovies = true;
@@ -63,10 +75,21 @@ export class HomePage implements OnInit, OnDestroy {
   searchQuery = '';
   isSearching = false;
 
+  // Navbar user info (display only)
+  userName = '';
+  userPhoto = '';
+  userRole = 'user';
+
   private searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
 
+  // First letter shown when the user has no photo
+  get userInitial(): string {
+    return this.userName ? this.userName.charAt(0).toUpperCase() : '?';
+  }
+
   ngOnInit(): void {
+    this.loadUserProfile();
     this.loadPopularMovies();
 
     this.searchSubscription = this.searchSubject.pipe(
@@ -108,6 +131,28 @@ export class HomePage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.searchSubscription?.unsubscribe();
+  }
+
+  // Load the signed-in user's name, photo and role for the navbar
+  private async loadUserProfile(): Promise<void> {
+    try {
+      const profile = await this.authService.getCurrentUserProfile();
+
+      if (profile) {
+        this.userName = String(profile['firstName'] ?? '').trim();
+        this.userPhoto = String(profile['photoDataUrl'] ?? '');
+        this.userRole = String(profile['role'] ?? 'user');
+      }
+    } catch (error) {
+      console.error('Unable to load user profile:', error);
+    } finally {
+      this.cdr.detectChanges();
+    }
+  }
+
+  // Toggle Light / Dark theme
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
   }
 
   // Automatically search while typing
