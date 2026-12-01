@@ -1,4 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -13,6 +19,7 @@ import {
 } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
+
 import {
   arrowBackOutline,
   playOutline
@@ -40,6 +47,7 @@ export class MovieDetailsPage implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private movieService = inject(MovieService);
+  private cdr = inject(ChangeDetectorRef);
 
   movie: MovieDetails | null = null;
 
@@ -59,6 +67,7 @@ export class MovieDetailsPage implements OnInit {
     if (!movieId || isNaN(movieId)) {
       this.error = true;
       this.loading = false;
+      this.cdr.detectChanges();
       return;
     }
 
@@ -69,20 +78,29 @@ export class MovieDetailsPage implements OnInit {
   loadMovieDetails(movieId: number): void {
     this.loading = true;
     this.error = false;
+    this.movie = null;
+
+    this.cdr.detectChanges();
 
     this.movieService.getMovieDetails(movieId).subscribe({
       next: (movie) => {
+        console.log('Movie details received:', movie);
+
         this.movie = movie;
         this.loading = false;
+        this.error = false;
 
-        console.log('Movie details:', movie);
+        this.cdr.detectChanges();
       },
+
       error: (err) => {
         console.error('Error loading movie details:', err);
 
         this.movie = null;
         this.loading = false;
         this.error = true;
+
+        this.cdr.detectChanges();
       }
     });
   }
