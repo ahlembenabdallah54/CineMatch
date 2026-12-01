@@ -1,368 +1,727 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>My Profile</ion-title>
+
+<!-- ================= HEADER ================= -->
+<ion-header class="ion-no-border profile-topbar">
+  <ion-toolbar class="profile-toolbar">
+    <div class="topbar">
+
+      <!-- Left: CineMatch logo -->
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18"
+               fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="12" r="5"/>
+            <circle cx="15" cy="12" r="5"/>
+          </svg>
+        </span>
+
+        <span class="brand-name">
+          Cine<span class="brand-accent">Match</span>
+        </span>
+      </div>
+
+      <!-- Center: Page title -->
+      <ion-title class="topbar-title">My Profile</ion-title>
+
+      <!-- Right: Home + Theme toggle -->
+      <div class="topbar-actions">
+
+        <!-- Back to Home -->
+        <button
+          type="button"
+          class="back-home-btn"
+          (click)="goHome()"
+          aria-label="Back to home"
+          title="Back to home">
+
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+            <path d="M9 12h12"/>
+          </svg>
+
+          <span>Home</span>
+        </button>
+
+        <!-- Theme toggle -->
+        <button
+          type="button"
+          class="theme-toggle"
+          (click)="toggleTheme()"
+          [attr.aria-label]="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.title]="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+
+          <!-- Moon: light mode -->
+          <svg
+            *ngIf="!isDark"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+          </svg>
+
+          <!-- Sun: dark mode -->
+          <svg
+            *ngIf="isDark"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/>
+            <path d="M12 20v2"/>
+            <path d="M4.93 4.93l1.42 1.42"/>
+            <path d="M17.65 17.65l1.42 1.42"/>
+            <path d="M2 12h2"/>
+            <path d="M20 12h2"/>
+            <path d="M4.93 19.07l1.42-1.42"/>
+            <path d="M17.65 6.35l1.42-1.42"/>
+          </svg>
+
+        </button>
+      </div>
+
+    </div>
   </ion-toolbar>
 </ion-header>
 
+
 <ion-content class="profile-content">
 
-  <!-- LOADING -->
-  <div *ngIf="loading" class="loading-container">
+  <!-- ================= LOADING ================= -->
+  <div class="loading-container" *ngIf="loading">
     <ion-spinner name="crescent"></ion-spinner>
-    <p>Loading profile...</p>
+    <p>Loading your profile...</p>
   </div>
 
-  <!-- ERROR -->
-  <div *ngIf="!loading && errorMessage" class="error-container">
+
+  <!-- ================= LOAD ERROR ================= -->
+  <div
+    class="error-container"
+    *ngIf="!loading && errorMessage && !user"
+    role="alert">
+
+    <span class="state-icon" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="28"
+        height="28"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </span>
+
     <p>{{ errorMessage }}</p>
 
-    <ion-button (click)="loadProfile()">
-      Retry
+    <ion-button class="btn-primary" (click)="loadProfile()">
+      Try again
     </ion-button>
   </div>
 
-  <!-- PROFILE VIEW -->
-  <div *ngIf="!loading && user && !isEditing" class="profile-container">
 
-    <!-- PROFILE HEADER -->
-    <div class="profile-header">
+  <!-- ================= MAIN FRAME ================= -->
+  <div class="profile-container" *ngIf="!loading && user">
 
-      <ion-avatar class="profile-avatar">
+    <!-- Error shown while profile is visible -->
+    <div class="error-message" *ngIf="errorMessage" role="alert">
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
 
-        <img
-          *ngIf="user.photoDataUrl"
-          [src]="user.photoDataUrl"
-          alt="Profile photo"
-        />
-
-        <div
-          *ngIf="!user.photoDataUrl"
-          class="avatar-placeholder"
-        >
-          {{ initials }}
-        </div>
-
-      </ion-avatar>
-
-      <h1>{{ user.firstName }} {{ user.lastName }}</h1>
-
-      <p class="email">{{ user.email }}</p>
-
-      <span class="role-badge">
-        {{ user.role }}
-      </span>
-
+      <span>{{ errorMessage }}</span>
     </div>
 
-    <!-- PERSONAL INFORMATION -->
-    <ion-card class="info-card">
-      <ion-card-content>
 
-        <h2>Personal Information</h2>
+    <!-- ================================================= -->
+    <!-- PROFILE VIEW                                      -->
+    <!-- ================================================= -->
+    <ng-container *ngIf="!isEditing">
 
-        <div class="info-item">
-          <span class="info-label">First Name</span>
-          <span class="info-value">{{ user.firstName }}</span>
-        </div>
+      <!-- Page heading -->
+      <div class="page-heading">
+        <h1>Hello, {{ user.firstName }}</h1>
+        <p>Manage your personal details and account settings.</p>
+      </div>
 
-        <div class="info-item">
-          <span class="info-label">Last Name</span>
-          <span class="info-value">{{ user.lastName }}</span>
-        </div>
 
-        <div class="info-item">
-          <span class="info-label">Age</span>
-          <span class="info-value">{{ user.age }} years old</span>
-        </div>
+      <div class="profile-layout">
 
-        <div class="info-item">
-          <span class="info-label">Email</span>
-          <span class="info-value">{{ user.email }}</span>
-        </div>
+        <!-- Left column: profile hero -->
+        <aside class="profile-aside">
 
-      </ion-card-content>
-    </ion-card>
+          <div class="profile-header">
 
-    <!-- ACCOUNT INFORMATION -->
-    <ion-card class="info-card">
-      <ion-card-content>
+            <div class="avatar-ring">
+              <ion-avatar class="profile-avatar">
 
-        <h2>Account Information</h2>
+                <img
+                  *ngIf="user.photoDataUrl"
+                  [src]="user.photoDataUrl"
+                  alt="Profile photo"/>
 
-        <div class="info-item">
-          <span class="info-label">Account Status</span>
+                <div
+                  class="avatar-placeholder"
+                  *ngIf="!user.photoDataUrl">
+                  {{ initials }}
+                </div>
 
-          <span
-            [class.status-active]="user.isActive"
-            [class.status-inactive]="!user.isActive"
-          >
-            {{ user.isActive ? 'Active' : 'Inactive' }}
-          </span>
-        </div>
+              </ion-avatar>
+            </div>
 
-        <div class="info-item">
-          <span class="info-label">Account Type</span>
-          <span class="info-value">{{ user.role }}</span>
-        </div>
+            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
 
-      </ion-card-content>
-    </ion-card>
+            <p>{{ user.email }}</p>
 
-    <!-- ACTIONS -->
-    <div class="profile-actions">
-
-      <ion-button
-        expand="block"
-        fill="outline"
-        (click)="startEditing()"
-      >
-        Edit Profile
-      </ion-button>
-
-      <ion-button
-        expand="block"
-        color="danger"
-        (click)="logout()"
-      >
-        Logout
-      </ion-button>
-
-    </div>
-
-  </div>
-
-  <!-- EDIT PROFILE -->
-  <div
-    *ngIf="!loading && user && isEditing"
-    class="profile-container edit-container"
-  >
-
-    <!-- EDIT HEADER -->
-    <div class="edit-header">
-      <h1>Edit Profile</h1>
-      <p>Update your personal information</p>
-    </div>
-
-    <!-- PHOTO -->
-    <div class="edit-photo-section">
-
-      <ion-avatar class="profile-avatar edit-avatar">
-
-        <img
-          *ngIf="photoPreviewUrl"
-          [src]="photoPreviewUrl"
-          alt="Profile preview"
-        />
-
-        <div
-          *ngIf="!photoPreviewUrl"
-          class="avatar-placeholder"
-        >
-          {{ initials }}
-        </div>
-
-      </ion-avatar>
-
-      <!-- CAMERA PREVIEW -->
-      <div
-        *ngIf="cameraActive"
-        class="camera-container"
-      >
-
-        <video
-          #cameraPreview
-          autoplay
-          playsinline
-          muted
-          class="camera-preview"
-        ></video>
-
-        <!-- CAMERA ACTIONS -->
-        <div class="camera-actions">
-
-          <ion-button
-            color="success"
-            (click)="capturePhoto()"
-            [disabled]="cameraLoading || !cameraReady"
-          >
-            <ion-spinner
-              *ngIf="cameraLoading"
-              name="crescent"
-            ></ion-spinner>
-
-            <span *ngIf="!cameraLoading">
-              Capture Photo
+            <span class="role-badge">
+              {{ user.role }}
             </span>
 
-            <span *ngIf="cameraLoading">
-              Camera Loading...
-            </span>
-          </ion-button>
+          </div>
 
-          <ion-button
-            color="medium"
-            fill="outline"
-            (click)="stopCamera()"
-          >
-            Cancel Camera
-          </ion-button>
+
+          <!-- Profile actions -->
+          <div class="action-buttons">
+
+            <ion-button
+              class="btn-primary"
+              expand="block"
+              (click)="startEditing()">
+              Edit Profile
+            </ion-button>
+
+            <ion-button
+              class="btn-ghost btn-logout"
+              expand="block"
+              fill="outline"
+              (click)="logout()">
+              Logout
+            </ion-button>
+
+          </div>
+
+        </aside>
+
+
+        <!-- Right column: information cards -->
+        <div class="profile-main">
+
+
+          <!-- Personal information -->
+          <ion-card>
+            <ion-card-content>
+
+              <h3>Personal information</h3>
+
+              <div class="info-grid">
+
+                <!-- First name -->
+                <div class="info-row">
+                  <span class="info-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </span>
+
+                  <div class="info-body">
+                    <span class="info-label">First name</span>
+                    <strong>{{ user.firstName }}</strong>
+                  </div>
+                </div>
+
+
+                <!-- Last name -->
+                <div class="info-row">
+                  <span class="info-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </span>
+
+                  <div class="info-body">
+                    <span class="info-label">Last name</span>
+                    <strong>{{ user.lastName }}</strong>
+                  </div>
+                </div>
+
+
+                <!-- Age -->
+                <div class="info-row">
+                  <span class="info-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </span>
+
+                  <div class="info-body">
+                    <span class="info-label">Age</span>
+                    <strong>{{ user.age }}</strong>
+                  </div>
+                </div>
+
+
+                <!-- Email -->
+                <div class="info-row">
+                  <span class="info-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2"/>
+                      <path d="m22 7-10 6L2 7"/>
+                    </svg>
+                  </span>
+
+                  <div class="info-body">
+                    <span class="info-label">Email</span>
+                    <strong>{{ user.email }}</strong>
+                  </div>
+                </div>
+
+              </div>
+
+            </ion-card-content>
+          </ion-card>
+
+
+          <!-- Account information -->
+          <ion-card>
+            <ion-card-content>
+
+              <h3>Account information</h3>
+
+              <div class="info-grid">
+
+                <!-- Account status -->
+                <div class="info-row">
+                  <span class="info-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                      <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                  </span>
+
+                  <div class="info-body">
+                    <span class="info-label">Account status</span>
+
+                    <strong
+                      class="status-pill"
+                      [class.active-status]="user.isActive"
+                      [class.inactive-status]="!user.isActive">
+
+                      <span class="status-dot" aria-hidden="true"></span>
+
+                      {{ user.isActive ? 'Active' : 'Inactive' }}
+                    </strong>
+                  </div>
+                </div>
+
+
+                <!-- Account type -->
+                <div class="info-row">
+                  <span class="info-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                  </span>
+
+                  <div class="info-body">
+                    <span class="info-label">Account type</span>
+                    <strong class="role-text">{{ user.role }}</strong>
+                  </div>
+                </div>
+
+              </div>
+
+            </ion-card-content>
+          </ion-card>
 
         </div>
 
       </div>
 
-      <!-- PHOTO BUTTONS -->
-      <div class="photo-buttons">
+    </ng-container>
 
-        <!-- TAKE PHOTO -->
-        <ion-button
-          size="small"
-          fill="outline"
-          (click)="takePhoto()"
-          [disabled]="saving || cameraLoading"
-        >
 
-          <ion-spinner
-            *ngIf="cameraLoading"
-            name="crescent"
-          ></ion-spinner>
+    <!-- ================================================= -->
+    <!-- EDIT PROFILE VIEW                                  -->
+    <!-- ================================================= -->
+    <ng-container *ngIf="isEditing">
 
-          <ion-icon
-            *ngIf="!cameraLoading"
-            name="camera-outline"
-            slot="start"
-          ></ion-icon>
+      <!-- Edit page heading -->
+      <div class="page-heading edit-header">
+        <h1>Edit Profile</h1>
+        <p>Update your photo and personal details.</p>
+      </div>
 
-          <span>
-            {{ cameraLoading ? 'Opening camera...' : 'Take Photo' }}
-          </span>
 
-        </ion-button>
+      <div class="profile-layout">
 
-        <!-- GALLERY -->
-        <ion-button
-          size="small"
-          fill="outline"
-          (click)="chooseFromGallery()"
-          [disabled]="saving || cameraLoading"
-        >
+        <!-- Left column: photo -->
+        <aside class="profile-aside">
 
-          <ion-icon
-            name="images-outline"
-            slot="start"
-          ></ion-icon>
+          <ion-card>
+            <ion-card-content>
 
-          Gallery
+              <div class="edit-photo-section">
 
-        </ion-button>
+                <!-- Avatar preview -->
+                <div class="avatar-ring">
+                  <ion-avatar class="edit-avatar">
+
+                    <img
+                      *ngIf="photoPreviewUrl"
+                      [src]="photoPreviewUrl"
+                      alt="Profile photo preview"/>
+
+                    <div
+                      class="avatar-placeholder"
+                      *ngIf="!photoPreviewUrl">
+                      {{ initials }}
+                    </div>
+
+                  </ion-avatar>
+                </div>
+
+
+                <!-- Photo buttons -->
+                <div class="photo-buttons">
+
+                  <ion-button
+                    fill="outline"
+                    class="btn-soft"
+                    [disabled]="cameraLoading || saving"
+                    (click)="takePhoto()">
+
+                    <ion-icon
+                      name="camera-outline"
+                      slot="start">
+                    </ion-icon>
+
+                    Take Photo
+                  </ion-button>
+
+
+                  <ion-button
+                    fill="outline"
+                    class="btn-soft"
+                    [disabled]="saving"
+                    (click)="chooseFromGallery()">
+
+                    <ion-icon
+                      name="images-outline"
+                      slot="start">
+                    </ion-icon>
+
+                    Gallery
+                  </ion-button>
+
+                </div>
+
+
+                <!-- Camera preview -->
+                <div
+                  class="camera-container"
+                  *ngIf="cameraActive">
+
+                  <div class="camera-frame">
+
+                    <video
+                      #cameraPreview
+                      class="camera-preview"
+                      autoplay
+                      playsinline
+                      muted>
+                    </video>
+
+                    <!-- Camera loading -->
+                    <div
+                      class="camera-loading"
+                      *ngIf="cameraLoading">
+
+                      <ion-spinner name="crescent"></ion-spinner>
+
+                      <p>Starting camera...</p>
+                    </div>
+
+                  </div>
+
+
+                  <!-- Camera actions -->
+                  <div class="camera-actions">
+
+                    <ion-button
+                      class="btn-primary"
+                      [disabled]="!cameraReady"
+                      (click)="capturePhoto()">
+                      Capture Photo
+                    </ion-button>
+
+                    <ion-button
+                      fill="outline"
+                      class="btn-ghost"
+                      (click)="stopCamera()">
+                      Cancel Camera
+                    </ion-button>
+
+                  </div>
+
+                </div>
+
+
+                <!-- Photo error -->
+                <div
+                  class="photo-error"
+                  *ngIf="photoError"
+                  role="alert">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+
+                  <span>{{ photoError }}</span>
+                </div>
+
+              </div>
+
+            </ion-card-content>
+          </ion-card>
+
+        </aside>
+
+
+        <!-- Right column: form -->
+        <div class="profile-main">
+
+          <ion-card>
+            <ion-card-content>
+
+              <h3>Personal information</h3>
+
+
+              <!-- Form grid -->
+              <div class="form-grid">
+
+                <!-- First name -->
+                <div class="form-field">
+                  <label for="editFirstName">First name</label>
+
+                  <ion-input
+                    id="editFirstName"
+                    type="text"
+                    autocomplete="given-name"
+                    placeholder="Your first name"
+                    aria-label="First name"
+                    [(ngModel)]="editFirstName">
+                  </ion-input>
+                </div>
+
+
+                <!-- Last name -->
+                <div class="form-field">
+                  <label for="editLastName">Last name</label>
+
+                  <ion-input
+                    id="editLastName"
+                    type="text"
+                    autocomplete="family-name"
+                    placeholder="Your last name"
+                    aria-label="Last name"
+                    [(ngModel)]="editLastName">
+                  </ion-input>
+                </div>
+
+
+                <!-- Age -->
+                <div class="form-field">
+                  <label for="editAge">Age</label>
+
+                  <ion-input
+                    id="editAge"
+                    type="number"
+                    inputmode="numeric"
+                    placeholder="Your age"
+                    aria-label="Age"
+                    [(ngModel)]="editAge">
+                  </ion-input>
+                </div>
+
+
+                <!-- Email (read-only) -->
+                <div class="form-field form-field--readonly">
+                  <label for="editEmail">Email</label>
+
+                  <ion-input
+                    id="editEmail"
+                    type="email"
+                    aria-label="Email"
+                    [value]="user.email"
+                    [readonly]="true">
+                  </ion-input>
+
+                  <small>Your email cannot be changed.</small>
+                </div>
+
+              </div>
+
+
+              <!-- Save error -->
+              <div
+                class="error-message"
+                *ngIf="saveError"
+                role="alert">
+
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+
+                <span>{{ saveError }}</span>
+              </div>
+
+
+              <!-- Edit actions -->
+              <div class="edit-actions">
+
+                <ion-button
+                  class="btn-primary"
+                  expand="block"
+                  [disabled]="saving"
+                  (click)="saveProfile()">
+
+                  <ion-spinner
+                    *ngIf="saving"
+                    name="crescent"
+                    slot="start">
+                  </ion-spinner>
+
+                  {{ saving ? 'Saving...' : 'Save Changes' }}
+                </ion-button>
+
+
+                <ion-button
+                  class="btn-ghost"
+                  expand="block"
+                  fill="outline"
+                  [disabled]="saving"
+                  (click)="cancelEditing()">
+
+                  Cancel
+                </ion-button>
+
+              </div>
+
+            </ion-card-content>
+          </ion-card>
+
+        </div>
 
       </div>
 
-      <!-- PHOTO ERROR -->
-      <p
-        *ngIf="photoError"
-        class="photo-error"
-      >
-        {{ photoError }}
-      </p>
-
-    </div>
-
-    <!-- FORM -->
-    <ion-card class="info-card edit-card">
-      <ion-card-content>
-
-        <!-- FIRST NAME -->
-        <div class="form-field">
-          <label>First Name</label>
-
-          <ion-input
-            [(ngModel)]="editFirstName"
-            placeholder="Enter your first name"
-            [disabled]="saving"
-          ></ion-input>
-        </div>
-
-        <!-- LAST NAME -->
-        <div class="form-field">
-          <label>Last Name</label>
-
-          <ion-input
-            [(ngModel)]="editLastName"
-            placeholder="Enter your last name"
-            [disabled]="saving"
-          ></ion-input>
-        </div>
-
-        <!-- AGE -->
-        <div class="form-field">
-          <label>Age</label>
-
-          <ion-input
-            type="number"
-            [(ngModel)]="editAge"
-            placeholder="Enter your age"
-            [disabled]="saving"
-          ></ion-input>
-        </div>
-
-        <!-- EMAIL -->
-        <div class="form-field">
-          <label>Email</label>
-
-          <ion-input
-            [value]="user.email"
-            readonly
-            disabled
-          ></ion-input>
-
-          <small>Email cannot be changed here.</small>
-        </div>
-
-      </ion-card-content>
-    </ion-card>
-
-    <!-- BUTTONS -->
-    <div class="profile-actions edit-actions">
-
-      <!-- SAVE -->
-      <ion-button
-        expand="block"
-        (click)="saveProfile()"
-        [disabled]="saving || cameraLoading"
-      >
-
-        <ion-spinner
-          *ngIf="saving"
-          name="crescent"
-        ></ion-spinner>
-
-        <span *ngIf="!saving">
-          Save Changes
-        </span>
-
-      </ion-button>
-
-      <!-- CANCEL EDITING -->
-      <ion-button
-        expand="block"
-        fill="outline"
-        color="medium"
-        (click)="cancelEditing()"
-        [disabled]="saving"
-      >
-        Cancel
-      </ion-button>
-
-    </div>
-
-    <!-- SAVE ERROR -->
-    <p
-      *ngIf="saveError"
-      class="error-message"
-    >
-      {{ saveError }}
-    </p>
+    </ng-container>
 
   </div>
 

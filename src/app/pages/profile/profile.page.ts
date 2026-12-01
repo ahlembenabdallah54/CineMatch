@@ -28,6 +28,7 @@ import { addIcons } from 'ionicons';
 import { cameraOutline, imagesOutline } from 'ionicons/icons';
 
 import { AuthService } from '../../services/auth.service';
+import { ThemeService } from '../../services/theme.service';
 import { AppUser } from '../../models/user.model';
 
 import {
@@ -95,10 +96,25 @@ export class ProfilePage implements OnInit, OnDestroy {
     constructor(
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private themeService: ThemeService
   ) {
     // Register icons used in the template (avoids runtime SVG fetch)
     addIcons({ cameraOutline, imagesOutline });
+  }
+
+  // THEME
+  get isDark(): boolean {
+    return this.themeService.isDarkMode;
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
+
+  // NAVIGATE BACK TO HOME
+  goHome(): void {
+    this.router.navigate(['/home']);
   }
 
   // INITIALIZE
