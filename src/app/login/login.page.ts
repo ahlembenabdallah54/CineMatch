@@ -1,7 +1,13 @@
-import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  inject
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import {
   IonHeader,
@@ -13,9 +19,11 @@ import {
   IonInput,
   IonIcon,
   IonNote,
+  NavController,
 } from '@ionic/angular';
 
 import { AuthService } from '../services/auth.service';
+import { flipIn, flipOut } from '../services/card-flip';
 
 import { addIcons } from 'ionicons';
 import {
@@ -36,7 +44,6 @@ import {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -53,8 +60,11 @@ export class LoginPage implements OnDestroy {
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private navCtrl = inject(NavController);
+  private host = inject(ElementRef) as ElementRef<HTMLElement>;
 
   private destroyed = false;
+  private flipping = false;
 
   loading = false;
   submitted = false;
@@ -86,11 +96,31 @@ export class LoginPage implements OnDestroy {
     return this.loginForm.controls.password;
   }
 
+  private get card(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('.login-container');
+  }
+
   private refresh(): void {
     if (this.destroyed) {
       return;
     }
     this.cdr.detectChanges();
+  }
+
+  // FLIP TO THE REGISTER CARD
+  async goToRegister(event: Event): Promise<void> {
+    event.preventDefault();
+
+    if (this.flipping) {
+      return;
+    }
+
+    this.flipping = true;
+
+    await flipOut(this.card);
+    await this.navCtrl.navigateForward('/register', { animated: false });
+
+    this.flipping = false;
   }
 
   async login(): Promise<void> {
@@ -145,6 +175,9 @@ export class LoginPage implements OnDestroy {
     this.errorMessage = '';
     this.showPassword = false;
     this.loginForm.markAsUntouched();
+
+    this.flipping = false;
+    flipIn(this.card);
   }
 
   ngOnDestroy(): void {

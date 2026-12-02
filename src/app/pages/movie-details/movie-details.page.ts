@@ -22,10 +22,18 @@ import { addIcons } from 'ionicons';
 
 import {
   arrowBackOutline,
-  playOutline
+  moonOutline,
+  sunnyOutline,
+  star,
+  timeOutline,
+  calendarOutline,
+  filmOutline,
+  bookOutline,
+  informationCircleOutline
 } from 'ionicons/icons';
 
 import { MovieService, MovieDetails } from '../../services/movie';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-movie-details',
@@ -43,22 +51,36 @@ import { MovieService, MovieDetails } from '../../services/movie';
   ],
 })
 export class MovieDetailsPage implements OnInit {
-
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private movieService = inject(MovieService);
   private cdr = inject(ChangeDetectorRef);
+  private themeService = inject(ThemeService);
 
   movie: MovieDetails | null = null;
-
   loading = true;
   error = false;
 
   constructor() {
     addIcons({
       arrowBackOutline,
-      playOutline
+      moonOutline,
+      sunnyOutline,
+      star,
+      timeOutline,
+      calendarOutline,
+      filmOutline,
+      bookOutline,
+      informationCircleOutline
     });
+  }
+
+  get isDark(): boolean {
+    return this.themeService.isDarkMode;
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
   }
 
   ngOnInit(): void {
@@ -74,57 +96,45 @@ export class MovieDetailsPage implements OnInit {
     this.loadMovieDetails(movieId);
   }
 
-  // Load movie details from TMDB
   loadMovieDetails(movieId: number): void {
     this.loading = true;
     this.error = false;
     this.movie = null;
-
     this.cdr.detectChanges();
 
     this.movieService.getMovieDetails(movieId).subscribe({
       next: (movie) => {
-        console.log('Movie details received:', movie);
-
         this.movie = movie;
         this.loading = false;
         this.error = false;
-
         this.cdr.detectChanges();
       },
-
       error: (err) => {
         console.error('Error loading movie details:', err);
-
         this.movie = null;
         this.loading = false;
         this.error = true;
-
         this.cdr.detectChanges();
       }
     });
   }
 
-  // Get poster URL
   getPosterUrl(): string {
     return this.movieService.getPosterUrl(
       this.movie?.poster_path ?? null
     );
   }
 
-  // Get backdrop URL
   getBackdropUrl(): string {
     return this.movieService.getBackdropUrl(
       this.movie?.backdrop_path ?? null
     );
   }
 
-  // Go back to Home
   goBack(): void {
     this.router.navigate(['/home']);
   }
 
-  // Format runtime
   formatRuntime(runtime: number | null): string {
     if (!runtime) {
       return 'N/A';

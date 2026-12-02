@@ -1,155 +1,439 @@
-<ion-header>
+<ion-header class="movie-navbar">
   <ion-toolbar>
-    <ion-title>CineMatch 🎬</ion-title>
 
-    <ion-button slot="end" fill="clear" (click)="goBack()">
-      <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
-      Back
-    </ion-button>
+    <!-- BRAND -->
+    <div class="navbar-brand" slot="start">
+      <div class="brand-icon">
+        <ion-icon name="film-outline"></ion-icon>
+      </div>
+
+      <span class="brand-name">
+        Cine<span>Match</span>
+      </span>
+    </div>
+
+    <!-- CENTER TITLE -->
+    <div class="navbar-title">
+      Movie Details
+    </div>
+
+    <!-- RIGHT ACTIONS -->
+    <div class="navbar-actions" slot="end">
+
+      <!-- HOME BUTTON -->
+      <ion-button
+        class="home-btn"
+        fill="clear"
+        (click)="goBack()"
+        aria-label="Go to home">
+
+        <ion-icon
+          name="arrow-back-outline"
+          slot="start">
+        </ion-icon>
+
+        <span>Home</span>
+      </ion-button>
+
+      <!-- THEME TOGGLE -->
+      <ion-button
+        class="theme-toggle"
+        fill="clear"
+        (click)="toggleTheme()"
+        aria-label="Toggle theme">
+
+        <ion-icon
+          [name]="isDark ? 'sunny-outline' : 'moon-outline'"
+          slot="icon-only">
+        </ion-icon>
+
+      </ion-button>
+
+    </div>
+
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="details-content">
 
-  <!-- Loading -->
-  @if (loading) {
-    <div class="loading-container">
-      <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading movie details... 🎬</p>
+<ion-content [fullscreen]="true" class="movie-details-content">
+
+  <!-- ================= LOADING ================= -->
+
+  <div class="loading-container" *ngIf="loading">
+
+    <ion-spinner name="crescent"></ion-spinner>
+
+    <p>Loading movie details...</p>
+
+  </div>
+
+
+  <!-- ================= ERROR ================= -->
+
+  <div class="error-container" *ngIf="error && !loading">
+
+    <div class="error-icon">
+      <ion-icon name="film-outline"></ion-icon>
     </div>
-  }
 
-  <!-- Error -->
-  @else if (error || !movie) {
-    <div class="error-container">
-      <h2>😕 Movie not found</h2>
-      <p>We couldn't load the details of this movie.</p>
+    <h2>Movie not found</h2>
 
-      <ion-button (click)="goBack()">
-        Back to movies
-      </ion-button>
-    </div>
-  }
+    <p>
+      We couldn't load the details for this movie.
+      Please try again later.
+    </p>
 
-  <!-- Movie details -->
-  @else {
+    <ion-button
+      class="back-home-button"
+      (click)="goBack()">
 
-    <!-- Backdrop -->
-    <div class="movie-hero">
+      <ion-icon
+        name="arrow-back-outline"
+        slot="start">
+      </ion-icon>
 
-      @if (movie.backdrop_path) {
-        <img
-          [src]="getBackdropUrl()"
-          [alt]="movie.title"
-          class="backdrop-image"
-        />
-      }
+      Back to Home
+
+    </ion-button>
+
+  </div>
+
+
+  <!-- ================= MOVIE DETAILS ================= -->
+
+  <div
+    class="movie-page"
+    *ngIf="movie && !loading && !error">
+
+
+    <!-- ================= HERO SECTION ================= -->
+
+    <section
+      class="movie-hero"
+      [style.backgroundImage]="'url(' + getBackdropUrl() + ')'">
 
       <div class="hero-overlay"></div>
 
+      <div class="hero-gradient"></div>
+
+
       <div class="hero-content">
 
-        <img
-          [src]="getPosterUrl()"
-          [alt]="movie.title"
-          class="movie-poster"
-        />
 
-        <div class="hero-info">
+        <!-- FLOATING POSTER -->
 
-          <h1>{{ movie.title }}</h1>
+        <div class="poster-wrapper">
 
-          @if (movie.tagline) {
-            <p class="tagline">{{ movie.tagline }}</p>
-          }
+          <div class="poster-frame">
 
-          <div class="movie-rating">
-            ⭐ {{ movie.vote_average | number:'1.1-1' }}/10
+            <img
+              class="movie-poster"
+              [src]="getPosterUrl()"
+              [alt]="movie.title + ' poster'"
+              loading="eager">
+
           </div>
+
+        </div>
+
+
+        <!-- MOVIE INFORMATION -->
+
+        <div class="movie-main-info">
+
+          <div class="movie-label">
+            <span class="label-dot"></span>
+            MOVIE DETAILS
+          </div>
+
+
+          <!-- TITLE -->
+
+          <h1 class="movie-title">
+            {{ movie.title }}
+          </h1>
+
+
+          <!-- TAGLINE -->
+
+          <p
+            class="movie-tagline"
+            *ngIf="movie.tagline">
+
+            {{ movie.tagline }}
+
+          </p>
+
+
+          <!-- RATING -->
+
+          <div class="rating-container">
+
+            <div class="rating-badge">
+
+              <ion-icon name="star"></ion-icon>
+
+              <span class="rating-value">
+                {{ movie.vote_average | number:'1.1-1' }}
+              </span>
+
+              <span class="rating-divider">/</span>
+
+              <span class="rating-max">10</span>
+
+            </div>
+
+            <span class="rating-source">
+              TMDB rating
+            </span>
+
+          </div>
+
+
+          <!-- MOVIE META -->
 
           <div class="movie-meta">
 
-            @if (movie.release_date) {
-              <span>{{ movie.release_date.substring(0, 4) }}</span>
-            }
+            <!-- RELEASE DATE -->
 
-            <span>{{ formatRuntime(movie.runtime) }}</span>
+            <div class="meta-item">
 
-            <span>{{ movie.status }}</span>
+              <ion-icon name="calendar-outline"></ion-icon>
+
+              <span>
+                {{ movie.release_date || 'Unknown release date' }}
+              </span>
+
+            </div>
+
+
+            <!-- RUNTIME -->
+
+            <div class="meta-item">
+
+              <ion-icon name="time-outline"></ion-icon>
+
+              <span>
+                {{ formatRuntime(movie.runtime) }}
+              </span>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="meta-item status-item">
+
+              <span class="status-dot"></span>
+
+              <span>
+                {{ movie.status || 'Unknown status' }}
+              </span>
+
+            </div>
 
           </div>
 
-          <!-- Genres -->
-          @if (movie.genres.length > 0) {
-            <div class="genres">
 
-              @for (genre of movie.genres; track genre.id) {
-                <span class="genre-badge">
-                  {{ genre.name }}
-                </span>
-              }
+          <!-- GENRES -->
+
+          <div
+            class="genres-container"
+            *ngIf="movie.genres && movie.genres.length > 0">
+
+            <span
+              class="genre-chip"
+              *ngFor="let genre of movie.genres">
+
+              {{ genre.name }}
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ================= CONTENT SECTION ================= -->
+
+    <section class="movie-content-section">
+
+
+      <div class="movie-content-grid">
+
+
+        <!-- ================= OVERVIEW ================= -->
+
+        <div class="content-card overview-card">
+
+          <div class="card-header">
+
+            <div class="card-icon">
+              <ion-icon name="book-outline"></ion-icon>
+            </div>
+
+            <div class="card-heading">
+
+              <h2>Overview</h2>
+
+              <p>Discover the story</p>
 
             </div>
-          }
+
+          </div>
+
+
+          <div class="overview-content">
+
+            <p *ngIf="movie.overview">
+              {{ movie.overview }}
+            </p>
+
+            <p
+              class="no-overview"
+              *ngIf="!movie.overview">
+
+              No overview is available for this movie.
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ================= MOVIE INFORMATION ================= -->
+
+        <div class="content-card information-card">
+
+          <div class="card-header">
+
+            <div class="card-icon">
+              <ion-icon name="film-outline"></ion-icon>
+            </div>
+
+            <div class="card-heading">
+
+              <h2>Movie information</h2>
+
+              <p>Everything you need to know</p>
+
+            </div>
+
+          </div>
+
+
+          <!-- INFORMATION GRID -->
+
+          <div class="information-grid">
+
+
+            <!-- RELEASE DATE -->
+
+            <div class="information-item">
+
+              <div class="information-icon">
+                <ion-icon name="calendar-outline"></ion-icon>
+              </div>
+
+              <div class="information-text">
+
+                <span class="information-label">
+                  Release date
+                </span>
+
+                <span class="information-value">
+                  {{ movie.release_date || 'N/A' }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- RUNTIME -->
+
+            <div class="information-item">
+
+              <div class="information-icon">
+                <ion-icon name="time-outline"></ion-icon>
+              </div>
+
+              <div class="information-text">
+
+                <span class="information-label">
+                  Runtime
+                </span>
+
+                <span class="information-value">
+                  {{ formatRuntime(movie.runtime) }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- RATING -->
+
+            <div class="information-item">
+
+              <div class="information-icon">
+                <ion-icon name="star"></ion-icon>
+              </div>
+
+              <div class="information-text">
+
+                <span class="information-label">
+                  TMDB rating
+                </span>
+
+                <span class="information-value">
+                  {{ movie.vote_average | number:'1.1-1' }} / 10
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="information-item">
+
+              <div class="information-icon">
+                <ion-icon name="information-circle-outline"></ion-icon>
+              </div>
+
+              <div class="information-text">
+
+                <span class="information-label">
+                  Status
+                </span>
+
+                <span class="information-value">
+                  {{ movie.status || 'N/A' }}
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
 
         </div>
 
       </div>
 
-    </div>
-
-    <!-- Overview -->
-    <section class="overview-section">
-
-      <h2>📖 Overview</h2>
-
-      @if (movie.overview) {
-        <p>{{ movie.overview }}</p>
-      } @else {
-        <p>No overview available for this movie.</p>
-      }
-
     </section>
 
-    <!-- Movie information -->
-    <section class="additional-info">
 
-      <h2>🎬 Movie Information</h2>
-
-      <div class="info-grid">
-
-        <div class="info-card">
-          <span class="info-label">Release date</span>
-          <strong>
-            {{ movie.release_date || 'N/A' }}
-          </strong>
-        </div>
-
-        <div class="info-card">
-          <span class="info-label">Runtime</span>
-          <strong>
-            {{ formatRuntime(movie.runtime) }}
-          </strong>
-        </div>
-
-        <div class="info-card">
-          <span class="info-label">Rating</span>
-          <strong>
-            ⭐ {{ movie.vote_average | number:'1.1-1' }}/10
-          </strong>
-        </div>
-
-        <div class="info-card">
-          <span class="info-label">Status</span>
-          <strong>
-            {{ movie.status || 'N/A' }}
-          </strong>
-        </div>
-
-      </div>
-
-    </section>
-
-  }
+  </div>
 
 </ion-content>

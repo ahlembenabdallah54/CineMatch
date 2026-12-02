@@ -1,315 +1,370 @@
+<ion-content [fullscreen]="true" class="register-content">
 
-<ion-header>
-  <ion-toolbar>
-    <ion-title>CineMatch - Create Account</ion-title>
-  </ion-toolbar>
-</ion-header>
+  <main class="register-layout">
 
-<ion-content class="ion-padding">
-  <div class="register-container">
+    <!-- LEFT VISUAL SPACE + HEADLINE (same as login) -->
+    <section class="visual-panel">
+      <div class="hero-copy">
+        <h2>Find Your<br>Next <span>Movie Match</span></h2>
+        <p>Discover, explore, and keep track of the films you love all in one place.</p>
+        <span class="hero-line"></span>
+      </div>
+    </section>
 
-    <h1>Create your account</h1>
+    <!-- REGISTER PANEL -->
+    <section class="form-panel">
 
-    <p class="intro">
-      Join CineMatch and discover people who share your taste in movies.
-    </p>
+      <div class="register-container">
 
-    <!-- PROFILE PHOTO -->
-    <div class="photo-section">
+        <!-- BRAND -->
+        <div class="register-brand">
+          <div class="brand-icon">
+            <ion-icon name="film-outline"></ion-icon>
+          </div>
 
-      <div class="photo-preview">
-        <img
-          *ngIf="photoPreviewUrl"
-          [src]="photoPreviewUrl"
-          alt="Profile photo"
-        />
+          <span class="brand-name">
+            Cine<span>Match</span>
+          </span>
+        </div>
 
-        <ion-icon
-          *ngIf="!photoPreviewUrl"
-          name="person-circle-outline"
-        ></ion-icon>
+        <!-- HEADING -->
+        <div class="register-heading">
+          <h1>Create your <span>account.</span></h1>
+          <p>Join CineMatch and discover your next favorite film.</p>
+        </div>
+
+        <!-- STEP INDICATOR -->
+        <div class="steps">
+          <span class="step-dot" [class.active]="step === 1"></span>
+          <span class="step-dot" [class.active]="step === 2"></span>
+          <span class="step-label">Step {{ step }} of 2</span>
+        </div>
+
+        <!-- STEP 1: PROFILE PHOTO -->
+        <div class="photo-section" *ngIf="step === 1">
+
+          <div class="photo-preview">
+            <img
+              *ngIf="photoPreviewUrl"
+              [src]="photoPreviewUrl"
+              alt="Profile photo"
+            />
+
+            <ion-icon
+              *ngIf="!photoPreviewUrl"
+              name="person-circle-outline">
+            </ion-icon>
+          </div>
+
+          <div class="photo-description">
+            <strong>Your profile photo</strong>
+            <span>Choose a photo to personalize your account</span>
+          </div>
+
+          <video
+            #cameraPreview
+            *ngIf="cameraActive"
+            autoplay
+            playsinline
+            class="camera-preview">
+          </video>
+
+          <div *ngIf="cameraActive" class="camera-controls">
+            <ion-button
+              expand="block"
+              type="button"
+              class="photo-action-button"
+              (click)="capturePhoto()">
+              <ion-icon name="camera-outline" slot="start"></ion-icon>
+              Capture photo
+            </ion-button>
+
+            <ion-button
+              expand="block"
+              fill="clear"
+              type="button"
+              class="cancel-camera-button"
+              (click)="stopCamera()">
+              Cancel
+            </ion-button>
+          </div>
+
+          <div *ngIf="!cameraActive" class="photo-options">
+            <ion-button
+              fill="outline"
+              type="button"
+              class="photo-action-button"
+              (click)="takePhoto()">
+              <ion-icon name="camera-outline" slot="start"></ion-icon>
+              Take a photo
+            </ion-button>
+
+            <ion-button
+              fill="outline"
+              type="button"
+              class="photo-action-button"
+              (click)="chooseFromGallery()">
+              <ion-icon name="images-outline" slot="start"></ion-icon>
+              Gallery
+            </ion-button>
+          </div>
+
+          <ion-note color="danger" *ngIf="photoError">
+            {{ photoError }}
+          </ion-note>
+        </div>
+
+        <!-- REGISTRATION FORM -->
+        <form
+          [formGroup]="registerForm"
+          (ngSubmit)="step === 1 ? nextStep() : register()"
+          novalidate>
+
+          <!-- ================= STEP 1 ================= -->
+          <ng-container *ngIf="step === 1">
+
+            <!-- FIRST NAME + LAST NAME + AGE (3 in one line) -->
+            <div class="form-grid form-grid-3">
+
+              <div class="field-group">
+                <ion-item
+                  class="register-field"
+                  lines="none"
+                  [class.invalid-item]="
+                    registerForm.controls.firstName.touched &&
+                    registerForm.controls.firstName.invalid
+                  ">
+                  <ion-input
+                    aria-label="First name"
+                    placeholder="First name"
+                    formControlName="firstName"
+                    autocomplete="given-name">
+                  </ion-input>
+                </ion-item>
+
+                <ion-note color="danger" class="validation-message"
+                  *ngIf="registerForm.controls.firstName.touched &&
+                  registerForm.controls.firstName.hasError('required')">
+                  First name is required.
+                </ion-note>
+
+                <ion-note color="danger" class="validation-message"
+                  *ngIf="registerForm.controls.firstName.touched &&
+                  registerForm.controls.firstName.hasError('minlength')">
+                  At least 2 characters.
+                </ion-note>
+              </div>
+
+              <div class="field-group">
+                <ion-item
+                  class="register-field"
+                  lines="none"
+                  [class.invalid-item]="
+                    registerForm.controls.lastName.touched &&
+                    registerForm.controls.lastName.invalid
+                  ">
+                  <ion-input
+                    aria-label="Last name"
+                    placeholder="Last name"
+                    formControlName="lastName"
+                    autocomplete="family-name">
+                  </ion-input>
+                </ion-item>
+
+                <ion-note color="danger" class="validation-message"
+                  *ngIf="registerForm.controls.lastName.touched &&
+                  registerForm.controls.lastName.hasError('required')">
+                  Last name is required.
+                </ion-note>
+
+                <ion-note color="danger" class="validation-message"
+                  *ngIf="registerForm.controls.lastName.touched &&
+                  registerForm.controls.lastName.hasError('minlength')">
+                  At least 2 characters.
+                </ion-note>
+              </div>
+
+              <div class="field-group">
+                <ion-item
+                  class="register-field"
+                  lines="none"
+                  [class.invalid-item]="
+                    registerForm.controls.age.touched &&
+                    registerForm.controls.age.invalid
+                  ">
+                  <ion-input
+                    aria-label="Age"
+                    type="number"
+                    placeholder="Age"
+                    formControlName="age"
+                    min="13"
+                    max="120">
+                  </ion-input>
+                </ion-item>
+
+                <ion-note color="danger" class="validation-message"
+                  *ngIf="registerForm.controls.age.touched &&
+                  registerForm.controls.age.hasError('required')">
+                  Age is required.
+                </ion-note>
+
+                <ion-note color="danger" class="validation-message"
+                  *ngIf="registerForm.controls.age.touched &&
+                  (registerForm.controls.age.hasError('min') ||
+                  registerForm.controls.age.hasError('max'))">
+                  Age must be between 13 and 120.
+                </ion-note>
+              </div>
+
+            </div>
+
+            <!-- NEXT -->
+            <ion-button
+              expand="block"
+              type="submit"
+              class="register-button"
+              [disabled]="cameraActive">
+
+              <span>Next</span>
+
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </ion-button>
+
+          </ng-container>
+
+          <!-- ================= STEP 2 ================= -->
+          <ng-container *ngIf="step === 2">
+
+            <!-- EMAIL -->
+            <div class="field-group">
+              <ion-item
+                class="register-field"
+                lines="none"
+                [class.invalid-item]="
+                  (registerForm.controls.email.touched &&
+                  registerForm.controls.email.invalid) ||
+                  emailAlreadyExists
+                ">
+                <ion-input
+                  aria-label="Email address"
+                  type="email"
+                  placeholder="Email address"
+                  formControlName="email"
+                  autocomplete="email"
+                  (ionInput)="clearEmailError()">
+                </ion-input>
+              </ion-item>
+
+              <ion-note color="danger" class="validation-message"
+                *ngIf="registerForm.controls.email.touched &&
+                registerForm.controls.email.hasError('required')">
+                Email is required.
+              </ion-note>
+
+              <ion-note color="danger" class="validation-message"
+                *ngIf="registerForm.controls.email.touched &&
+                registerForm.controls.email.hasError('email')">
+                Please enter a valid email address.
+              </ion-note>
+
+              <ion-note color="danger" class="validation-message"
+                *ngIf="emailAlreadyExists">
+                This email is already registered.
+                <a href="/login" (click)="goToLogin($event)">Log in instead.</a>
+              </ion-note>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="field-group">
+              <ion-item
+                class="register-field"
+                lines="none"
+                [class.invalid-item]="
+                  registerForm.controls.password.touched &&
+                  registerForm.controls.password.invalid
+                ">
+                <ion-input
+                  aria-label="Password"
+                  type="password"
+                  placeholder="Password"
+                  formControlName="password"
+                  autocomplete="new-password">
+                </ion-input>
+              </ion-item>
+
+              <ion-note color="danger" class="validation-message"
+                *ngIf="registerForm.controls.password.touched &&
+                registerForm.controls.password.hasError('required')">
+                Password is required.
+              </ion-note>
+
+              <ion-note color="danger" class="validation-message"
+                *ngIf="registerForm.controls.password.touched &&
+                registerForm.controls.password.hasError('minlength')">
+                Password must contain at least 6 characters.
+              </ion-note>
+
+              <p class="password-hint">Use at least 6 characters.</p>
+            </div>
+
+            <!-- GENERAL ERROR -->
+            <div class="error-box" *ngIf="errorMessage">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <span>{{ errorMessage }}</span>
+            </div>
+
+            <!-- BACK + SUBMIT -->
+            <div class="step-actions">
+              <ion-button
+                fill="outline"
+                type="button"
+                class="back-button"
+                [disabled]="loading"
+                (click)="previousStep()">
+                Back
+              </ion-button>
+
+              <ion-button
+                expand="block"
+                type="submit"
+                class="register-button"
+                [disabled]="loading">
+
+                <span>
+                  {{ loading ? 'Creating your account...' : 'Create my account' }}
+                </span>
+
+                <ion-icon
+                  *ngIf="!loading"
+                  name="arrow-forward-outline">
+                </ion-icon>
+              </ion-button>
+            </div>
+
+          </ng-container>
+
+        </form>
+
+        <!-- LOGIN LINK -->
+        <div class="login-section">
+
+          <div class="divider">
+            <span></span>
+            <p>ALREADY A CINEMATCH MEMBER?</p>
+            <span></span>
+          </div>
+
+          <p class="login-link">
+            Already have an account?
+            <a href="/login" (click)="goToLogin($event)">Sign in</a>
+          </p>
+
+        </div>
+
       </div>
 
-      <video
-        #cameraPreview
-        *ngIf="cameraActive"
-        autoplay
-        playsinline
-        class="camera-preview"
-      ></video>
+    </section>
 
-      <div *ngIf="cameraActive" class="camera-controls">
+  </main>
 
-        <ion-button expand="block" (click)="capturePhoto()">
-          <ion-icon name="camera-outline" slot="start"></ion-icon>
-          Capture Photo
-        </ion-button>
-
-        <ion-button
-          expand="block"
-          fill="clear"
-          color="medium"
-          (click)="stopCamera()"
-        >
-          Cancel
-        </ion-button>
-
-      </div>
-
-      <div *ngIf="!cameraActive" class="photo-options">
-
-        <ion-button
-          expand="block"
-          fill="outline"
-          (click)="takePhoto()"
-        >
-          <ion-icon name="camera-outline" slot="start"></ion-icon>
-          Take a photo
-        </ion-button>
-
-        <ion-button
-          expand="block"
-          fill="outline"
-          (click)="chooseFromGallery()"
-        >
-          <ion-icon name="images-outline" slot="start"></ion-icon>
-          Choose from gallery
-        </ion-button>
-
-        <ion-note color="danger" *ngIf="photoError">
-          {{ photoError }}
-        </ion-note>
-
-      </div>
-    </div>
-
-    <!-- REGISTRATION FORM -->
-    <form
-      [formGroup]="registerForm"
-      (ngSubmit)="register()"
-      novalidate
-    >
-
-      <!-- FIRST NAME -->
-      <div class="form-field">
-        <ion-item
-          [class.invalid-item]="
-            registerForm.controls.firstName.touched &&
-            registerForm.controls.firstName.invalid
-          "
-        >
-          <ion-input
-            label="First name"
-            labelPlacement="floating"
-            formControlName="firstName"
-            autocomplete="given-name"
-          ></ion-input>
-        </ion-item>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.firstName.touched &&
-            registerForm.controls.firstName.hasError('required')
-          "
-        >
-          First name is required.
-        </ion-note>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.firstName.touched &&
-            registerForm.controls.firstName.hasError('minlength')
-          "
-        >
-          First name must contain at least 2 characters.
-        </ion-note>
-      </div>
-
-      <!-- LAST NAME -->
-      <div class="form-field">
-        <ion-item
-          [class.invalid-item]="
-            registerForm.controls.lastName.touched &&
-            registerForm.controls.lastName.invalid
-          "
-        >
-          <ion-input
-            label="Last name"
-            labelPlacement="floating"
-            formControlName="lastName"
-            autocomplete="family-name"
-          ></ion-input>
-        </ion-item>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.lastName.touched &&
-            registerForm.controls.lastName.hasError('required')
-          "
-        >
-          Last name is required.
-        </ion-note>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.lastName.touched &&
-            registerForm.controls.lastName.hasError('minlength')
-          "
-        >
-          Last name must contain at least 2 characters.
-        </ion-note>
-      </div>
-
-      <!-- AGE -->
-      <div class="form-field">
-        <ion-item
-          [class.invalid-item]="
-            registerForm.controls.age.touched &&
-            registerForm.controls.age.invalid
-          "
-        >
-          <ion-input
-            label="Age"
-            labelPlacement="floating"
-            type="number"
-            formControlName="age"
-            min="13"
-            max="120"
-          ></ion-input>
-        </ion-item>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.age.touched &&
-            registerForm.controls.age.hasError('required')
-          "
-        >
-          Age is required.
-        </ion-note>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.age.touched &&
-            (registerForm.controls.age.hasError('min') ||
-             registerForm.controls.age.hasError('max'))
-          "
-        >
-          Age must be between 13 and 120.
-        </ion-note>
-      </div>
-
-      <!-- EMAIL -->
-      <div class="form-field">
-        <ion-item
-          [class.invalid-item]="
-            (registerForm.controls.email.touched &&
-             registerForm.controls.email.invalid) ||
-            emailAlreadyExists
-          "
-        >
-          <ion-input
-            label="Email"
-            labelPlacement="floating"
-            type="email"
-            formControlName="email"
-            autocomplete="email"
-            (ionInput)="clearEmailError()"
-          ></ion-input>
-        </ion-item>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.email.touched &&
-            registerForm.controls.email.hasError('required')
-          "
-        >
-          Email is required.
-        </ion-note>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.email.touched &&
-            registerForm.controls.email.hasError('email')
-          "
-        >
-          Please enter a valid email address.
-        </ion-note>
-
-        <ion-note
-          color="danger"
-          *ngIf="emailAlreadyExists"
-        >
-          This email is already registered.
-          <a routerLink="/login">Log in instead.</a>
-        </ion-note>
-      </div>
-
-      <!-- PASSWORD -->
-      <div class="form-field">
-        <ion-item
-          [class.invalid-item]="
-            registerForm.controls.password.touched &&
-            registerForm.controls.password.invalid
-          "
-        >
-          <ion-input
-            label="Password"
-            labelPlacement="floating"
-            type="password"
-            formControlName="password"
-            autocomplete="new-password"
-          ></ion-input>
-        </ion-item>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.password.touched &&
-            registerForm.controls.password.hasError('required')
-          "
-        >
-          Password is required.
-        </ion-note>
-
-        <ion-note
-          color="danger"
-          *ngIf="
-            registerForm.controls.password.touched &&
-            registerForm.controls.password.hasError('minlength')
-          "
-        >
-          Password must contain at least 6 characters.
-        </ion-note>
-      </div>
-
-      <!-- GENERAL ERROR -->
-      <p class="error-message" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </p>
-
-      <ion-button
-        expand="block"
-        type="submit"
-        class="register-button"
-        [disabled]="loading || cameraActive"
-      >
-        {{ loading ? 'Creating account...' : 'Create account' }}
-      </ion-button>
-
-    </form>
-
-    <p class="login-link">
-      Already have an account?
-      <a routerLink="/login">Log in</a>
-    </p>
-
-  </div>
 </ion-content>

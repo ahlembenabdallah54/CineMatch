@@ -16,7 +16,7 @@ import {
   Validators
 } from '@angular/forms';
 
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import {
   IonHeader,
@@ -27,7 +27,8 @@ import {
   IonItem,
   IonInput,
   IonIcon,
-  IonNote
+  IonNote,
+  NavController
 } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
@@ -35,7 +36,10 @@ import { addIcons } from 'ionicons';
 import {
   personCircleOutline,
   cameraOutline,
-  imagesOutline
+  imagesOutline,
+  filmOutline,
+  arrowForwardOutline,
+  alertCircleOutline
 } from 'ionicons/icons';
 
 import {
@@ -47,6 +51,7 @@ import { Capacitor } from '@capacitor/core';
 
 // Adjust this path if your AuthService is in another folder.
 import { AuthService } from '../services/auth.service';
+import { flipIn, flipOut } from '../services/card-flip';
 
 @Component({
   selector: 'app-register',
@@ -56,7 +61,6 @@ import { AuthService } from '../services/auth.service';
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -74,15 +78,21 @@ export class RegisterPage implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private navCtrl = inject(NavController);
+  private host = inject(ElementRef) as ElementRef<HTMLElement>;
 
   private destroyed = false;
+  private flipping = false;
 
   constructor() {
     addIcons({
-      personCircleOutline,
-      cameraOutline,
-      imagesOutline
-    });
+  personCircleOutline,
+  cameraOutline,
+  imagesOutline,
+  filmOutline,
+  arrowForwardOutline,
+  alertCircleOutline
+});
   }
 
   // FORM
@@ -118,6 +128,7 @@ export class RegisterPage implements OnInit, OnDestroy {
   });
 
   // STATE
+  step = 1; // 1 = photo + name + age, 2 = email + password
   loading = false;
   errorMessage = '';
   emailAlreadyExists = false;
@@ -137,6 +148,35 @@ export class RegisterPage implements OnInit, OnDestroy {
     this.photoError = '';
   }
 
+  // The card that flips
+  private get card(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('.register-container');
+  }
+
+  // Flip the new card in when this page appears
+  ionViewWillEnter(): void {
+    this.flipping = false;
+    flipIn(this.card);
+  }
+
+  // FLIP BACK TO THE LOGIN CARD
+  async goToLogin(event: Event): Promise<void> {
+    event.preventDefault();
+
+    if (this.flipping) {
+      return;
+    }
+
+    this.flipping = true;
+
+    this.stopCamera();
+
+    await flipOut(this.card);
+    await this.navCtrl.navigateBack('/login', { animated: false });
+
+    this.flipping = false;
+  }
+
   /**
    * Forces the view to update right away.
    * State changed after an `await` (camera permission, Firebase call...)
@@ -148,6 +188,40 @@ export class RegisterPage implements OnInit, OnDestroy {
       return;
     }
     this.cdr.detectChanges();
+  }
+
+  // STEP 1 -> STEP 2
+  nextStep(): void {
+
+    const controls = this.registerForm.controls;
+
+    controls.firstName.markAsTouched();
+    controls.lastName.markAsTouched();
+    controls.age.markAsTouched();
+
+    if (
+      controls.firstName.invalid ||
+      controls.lastName.invalid ||
+      controls.age.invalid
+    ) {
+      return;
+    }
+
+    if (!this.photoDataUrl) {
+      this.photoError = 'Please take or select a profile photo.';
+      return;
+    }
+
+    this.photoError = '';
+    this.step = 2;
+    this.refresh();
+  }
+
+  // STEP 2 -> STEP 1
+  previousStep(): void {
+    this.errorMessage = '';
+    this.step = 1;
+    this.refresh();
   }
 
   // CONNECT CAMERA PREVIEW
@@ -362,6 +436,8 @@ export class RegisterPage implements OnInit, OnDestroy {
 
     if (!this.photoDataUrl) {
       this.photoError = 'Please take or select a profile photo.';
+      this.step = 1;
+      this.refresh();
       return;
     }
 
