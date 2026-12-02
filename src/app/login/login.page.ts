@@ -11,11 +11,22 @@ import {
   IonButton,
   IonItem,
   IonInput,
-  IonNote,  
+  IonIcon,
+  IonNote,
 } from '@ionic/angular';
 
 import { AuthService } from '../services/auth.service';
+
 import { addIcons } from 'ionicons';
+import {
+  filmOutline,
+  mailOutline,
+  lockClosedOutline,
+  eyeOutline,
+  eyeOffOutline,
+  arrowForwardOutline,
+  alertCircleOutline,
+} from 'ionicons/icons';
 
 @Component({
   selector: 'app-login',
@@ -34,6 +45,7 @@ import { addIcons } from 'ionicons';
     IonItem,
     IonInput,
     IonNote,
+    IonIcon,
   ],
 })
 export class LoginPage implements OnDestroy {
@@ -47,11 +59,24 @@ export class LoginPage implements OnDestroy {
   loading = false;
   submitted = false;
   errorMessage = '';
+  showPassword = false;
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  constructor() {
+    addIcons({
+      filmOutline,
+      mailOutline,
+      lockClosedOutline,
+      eyeOutline,
+      eyeOffOutline,
+      arrowForwardOutline,
+      alertCircleOutline,
+    });
+  }
 
   get email() {
     return this.loginForm.controls.email;
@@ -68,59 +93,57 @@ export class LoginPage implements OnDestroy {
     this.cdr.detectChanges();
   }
 
-  
-async login(): Promise<void> {
-  this.submitted = true;
-  this.errorMessage = '';
+  async login(): Promise<void> {
+    this.submitted = true;
+    this.errorMessage = '';
 
-  if (this.loginForm.invalid) {
-    this.loginForm.markAllAsTouched();
-    return;
-  }
-
-  this.loading = true;
-  this.refresh();
-
-  const email = this.email.value ?? '';
-  const password = this.password.value ?? '';
-
-  try {
-    console.log('1. Starting login...');
-
-    const user = await this.authService.login(email, password);
-
-    console.log('2. Firebase authentication successful:', user.uid);
-
-    const profile = await this.authService.getCurrentUserProfile();
-
-    console.log('3. Firestore profile:', profile);
-    console.log('4. User role:', profile?.['role']);
-
-    if (profile?.['role'] === 'admin') {
-      console.log('5. Redirecting to admin...');
-      await this.router.navigateByUrl('/admin', {
-        replaceUrl: true
-      });
-    } else {
-      console.log('5. Redirecting to home...');
-      await this.router.navigateByUrl('/home', {
-        replaceUrl: true
-      });
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
     }
 
-  } catch (error: any) {
-    console.error('LOGIN ERROR:', error);
-    this.errorMessage = this.getErrorMessage(error);
-  } finally {
-    this.loading = false;
+    this.loading = true;
     this.refresh();
-  }
-}
 
+    const email = this.email.value ?? '';
+    const password = this.password.value ?? '';
+
+    try {
+      console.log('1. Starting login...');
+
+      const user = await this.authService.login(email, password);
+
+      console.log('2. Firebase authentication successful:', user.uid);
+
+      const profile = await this.authService.getCurrentUserProfile();
+
+      console.log('3. Firestore profile:', profile);
+      console.log('4. User role:', profile?.['role']);
+
+      if (profile?.['role'] === 'admin') {
+        console.log('5. Redirecting to admin...');
+        await this.router.navigateByUrl('/admin', {
+          replaceUrl: true,
+        });
+      } else {
+        console.log('5. Redirecting to home...');
+        await this.router.navigateByUrl('/home', {
+          replaceUrl: true,
+        });
+      }
+    } catch (error: any) {
+      console.error('LOGIN ERROR:', error);
+      this.errorMessage = this.getErrorMessage(error);
+    } finally {
+      this.loading = false;
+      this.refresh();
+    }
+  }
 
   ionViewWillEnter(): void {
     this.submitted = false;
     this.errorMessage = '';
+    this.showPassword = false;
     this.loginForm.markAsUntouched();
   }
 
