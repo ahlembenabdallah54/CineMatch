@@ -1,159 +1,233 @@
 /* =========================================================
    CINEMATCH - MOVIE DETAILS PAGE
+   Navbar = same floating glass bar as the home page.
    ========================================================= */
 
-/* ===================== NAVBAR ===================== */
+/* =========================================================
+   NAVBAR (floating glass bar, same as home)
+   The header floats over the page, so the hero backdrop
+   shows through the glass and content scrolls under it.
+   ========================================================= */
 
 .movie-navbar {
-  --background: transparent;
-  --border-width: 0;
+  /* glass tokens: DARK (same values as home) */
+  --cm-glass-blur: 28px;
+  --cm-header-bg: rgba(18, 18, 34, 0.6);
+  --cm-panel-border: rgba(255, 255, 255, 0.1);
+  --cm-glass-strong: rgba(255, 255, 255, 0.14);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+
+  background: transparent;
+
+  &.header-md::after {
+    display: none;
+  }
+
+  /* glass tokens: LIGHT (same values as home) */
+  &.light-mode {
+    --cm-header-bg: rgba(255, 255, 255, 0.35);
+    --cm-panel-border: rgba(255, 255, 255, 0.8);
+    --cm-glass-strong: rgba(255, 255, 255, 0.85);
+  }
 
   ion-toolbar {
-    --background: var(--navbar-bg, #171522);
-    --color: var(--text-primary, #ffffff);
-    --min-height: 74px;
-
-    position: relative;
-    display: flex;
-    align-items: center;
-
-    padding: 0 24px;
-
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    --background: transparent;
+    --border-width: 0;
+    --color: var(--cinematch-text-primary);
+    --min-height: 0;
+    --padding-top: 10px;
+    --padding-bottom: 0;
+    --padding-start: clamp(12px, 2vw, 36px);
+    --padding-end: clamp(12px, 2vw, 36px);
   }
 }
 
-/* BRAND */
-
-.navbar-brand {
-  display: flex;
+.navbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  width: 100%;
+  padding: 10px 14px 10px 16px;
 
-  z-index: 3;
+  background: var(--cm-header-bg);
+  border: 1px solid var(--cm-panel-border);
+  border-radius: 28px;
+  backdrop-filter: blur(var(--cm-glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--cm-glass-blur)) saturate(1.4);
+  box-shadow: var(--cinematch-shadow), inset 0 1px 0 var(--cinematch-glass-border);
+}
+
+/* Brand / logo */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  cursor: default;
 }
 
 .brand-icon {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
+
+  flex-shrink: 0;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border-radius: 14px;
+  border-radius: 13px;
 
   background: linear-gradient(135deg, #8b5cf6, #c026d3);
 
   color: white;
 
-  box-shadow: 0 5px 20px rgba(139, 92, 246, 0.3);
+  filter: drop-shadow(0 6px 14px rgba(139, 92, 246, 0.45));
+
+  transition: transform 0.4s ease;
 
   ion-icon {
-    font-size: 21px;
+    font-size: 20px;
   }
+}
+
+.brand:hover .brand-icon {
+  transform: rotate(-8deg) scale(1.06);
 }
 
 .brand-name {
-  color: var(--text-primary, #ffffff);
-
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.4px;
-
-  span {
-    background: linear-gradient(90deg, #a855f7, #e879f9);
-
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
+  letter-spacing: -0.5px;
+  color: var(--cinematch-text-primary);
 }
 
-/* CENTERED TITLE */
+.brand-name-accent {
+  background: linear-gradient(135deg, var(--cinematch-primary), var(--cinematch-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Center title */
 
 .navbar-title {
-  position: absolute;
+  justify-self: center;
 
-  left: 50%;
-  top: 50%;
+  color: var(--cinematch-text-primary);
 
-  transform: translate(-50%, -50%);
-
-  color: var(--text-primary, #ffffff);
-
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 750;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.2px;
 
   white-space: nowrap;
-
-  z-index: 2;
 }
 
-/* RIGHT ACTIONS */
+/* Right side: user chip + actions */
 
-.navbar-actions {
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: end;
+}
+
+.user-chip {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 4px 14px 4px 4px;
 
-  margin-left: auto;
-
-  z-index: 3;
+  background: var(--cinematch-glass);
+  border: 1px solid var(--cinematch-glass-border);
+  border-radius: 999px;
 }
 
-.home-btn {
-  --color: var(--text-primary, #ffffff);
-  --background: rgba(255, 255, 255, 0.04);
-
-  height: 40px;
-
-  border-radius: 24px;
-
-  border: 1px solid rgba(255, 255, 255, 0.09);
-
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: 0.4px;
-
-  transition: all 0.25s ease;
-
-  ion-icon {
-    font-size: 17px;
-  }
-
-  &:hover {
-    --background: rgba(168, 85, 247, 0.14);
-
-    border-color: rgba(168, 85, 247, 0.35);
-  }
-}
-
-.theme-toggle {
-  --color: var(--text-primary, #ffffff);
-  --background: rgba(255, 255, 255, 0.04);
-
-  width: 42px;
-  height: 42px;
-
+.user-avatar {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--cinematch-primary-light);
 
-  border: 1px solid rgba(255, 255, 255, 0.09);
-
-  transition: all 0.25s ease;
-
-  ion-icon {
-    font-size: 21px;
+  &--initial {
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, var(--cinematch-primary), var(--cinematch-accent));
   }
+}
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cinematch-text-primary);
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cinematch-text-muted);
+  text-transform: capitalize;
+}
+
+/* Actions */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.glass-btn {
+  --background: var(--cinematch-glass);
+  --background-hover: var(--cm-glass-strong);
+  --background-activated: var(--cm-glass-strong);
+  --color: var(--cinematch-text-primary);
+  --box-shadow: none;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --border-radius: 999px;
+  border: 1px solid var(--cinematch-glass-border);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 0;
+  height: 40px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    --background: rgba(168, 85, 247, 0.14);
+    transform: translateY(-1px);
+    border-color: var(--cinematch-primary);
+  }
 
-    border-color: rgba(168, 85, 247, 0.35);
+  &--round {
+    width: 40px;
+    --padding-start: 0;
+    --padding-end: 0;
   }
 }
 
@@ -164,6 +238,17 @@
   --background: #100e18;
 
   color: var(--text-primary, #ffffff);
+}
+
+/* Hide the page scrollbar (same as home). Scrolling with the
+   wheel, touchpad and touch still works. */
+.movie-details-content::part(scroll) {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .movie-page {
@@ -178,8 +263,13 @@
 .movie-hero {
   position: relative;
 
+  box-sizing: border-box;
+
   width: 100%;
   min-height: 540px;
+
+  /* room for the floating navbar */
+  padding-top: 76px;
 
   display: flex;
   align-items: center;
@@ -753,7 +843,11 @@
 /* ===================== LOADING ===================== */
 
 .loading-container {
+  box-sizing: border-box;
+
   min-height: 70vh;
+
+  padding-top: 76px;
 
   display: flex;
   flex-direction: column;
@@ -780,6 +874,8 @@
 /* ===================== ERROR ===================== */
 
 .error-container {
+  box-sizing: border-box;
+
   min-height: 70vh;
 
   display: flex;
@@ -787,7 +883,7 @@
   align-items: center;
   justify-content: center;
 
-  padding: 35px;
+  padding: 111px 35px 35px;
 
   text-align: center;
 
@@ -841,29 +937,131 @@
 }
 
 
-/* ===================== LIGHT THEME ===================== */
+/* =========================================================
+   LIGHT MODE (page content)
+   Switched by the `light-mode` class that the HTML adds to
+   the content when `isDark` is false. The navbar switches
+   through its own glass tokens above.
+   ========================================================= */
 
-:host-context(body.light-theme) {
+.movie-details-content.light-mode {
+  --background: #f6f3fb;
 
-  .movie-details-content {
-    --background: #f6f3fb;
-  }
+  color: #211a35;
 
-  .movie-page {
-    background: #f6f3fb;
-  }
-
+  .movie-page,
   .movie-content-section {
     background: #f6f3fb;
   }
+
+  /* hero: light wash over the backdrop */
+
+  .hero-overlay {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(246, 243, 251, 0.97) 0%,
+        rgba(246, 243, 251, 0.88) 30%,
+        rgba(246, 243, 251, 0.62) 60%,
+        rgba(246, 243, 251, 0.40) 100%
+      );
+  }
+
+  .hero-gradient {
+    background:
+      linear-gradient(
+        0deg,
+        #f6f3fb 0%,
+        rgba(246, 243, 251, 0.75) 8%,
+        transparent 40%
+      );
+  }
+
+  /* poster */
+
+  .poster-frame {
+    background: #ece6f6;
+
+    border-color: rgba(110, 75, 160, 0.18);
+
+    box-shadow:
+      0 30px 70px rgba(60, 35, 100, 0.28),
+      0 8px 28px rgba(60, 35, 100, 0.16),
+      0 0 30px rgba(168, 85, 247, 0.10);
+  }
+
+  /* hero texts */
+
+  .movie-label {
+    color: #7c3aed;
+  }
+
+  .label-dot {
+    background: #8b5cf6;
+
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  }
+
+  .movie-title {
+    color: #211a35;
+  }
+
+  .movie-tagline {
+    color: #5d5470;
+  }
+
+  .rating-badge {
+    background: rgba(245, 158, 11, 0.14);
+
+    border-color: rgba(217, 119, 6, 0.35);
+
+    color: #b45309;
+  }
+
+  .rating-source {
+    color: #8a8099;
+  }
+
+  .meta-item {
+    color: #3a3150;
+
+    ion-icon {
+      color: #8b5cf6;
+    }
+  }
+
+  .status-dot {
+    background: #16a34a;
+
+    box-shadow: 0 0 8px rgba(22, 163, 74, 0.35);
+  }
+
+  .genre-chip {
+    background: rgba(139, 92, 246, 0.10);
+
+    border-color: rgba(139, 92, 246, 0.30);
+
+    color: #6d28d9;
+
+    &:hover {
+      background: rgba(139, 92, 246, 0.18);
+
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+  }
+
+  /* cards */
 
   .content-card {
     background: #ffffff;
 
     border-color: rgba(110, 75, 160, 0.10);
 
-    box-shadow:
-      0 12px 35px rgba(60, 35, 100, 0.055);
+    box-shadow: 0 12px 35px rgba(60, 35, 100, 0.055);
+
+    &:hover {
+      border-color: rgba(139, 92, 246, 0.30);
+    }
   }
 
   .card-heading h2 {
@@ -878,13 +1076,18 @@
     color: #625a70;
   }
 
-  .information-item {
-    background: #f7f3fc;
-    border-color: #eee7f7;
+  .overview-content .no-overview {
+    color: #9288a3;
   }
 
-  .information-item:hover {
-    background: #f0e8fb;
+  .information-item {
+    background: #f7f3fc;
+
+    border-color: #eee7f7;
+
+    &:hover {
+      background: #f0e8fb;
+    }
   }
 
   .information-label {
@@ -897,12 +1100,35 @@
 
   .card-icon {
     background: #f0e6ff;
+
     border-color: #e5d5ff;
+
     color: #8b5cf6;
   }
 
   .information-icon {
     background: #eee4ff;
+
+    color: #8b5cf6;
+  }
+
+  /* loading + error */
+
+  .loading-container {
+    color: #6b6280;
+  }
+
+  .error-container {
+    color: #211a35;
+  }
+
+  .error-container p {
+    color: #6b6280;
+  }
+
+  .error-icon {
+    background: #f0e6ff;
+
     color: #8b5cf6;
   }
 }
@@ -936,45 +1162,52 @@
 }
 
 
+/* Navbar: keep it compact, show only the avatar (same as home) */
+
+@media (max-width: 900px) {
+
+  .user-text {
+    display: none;
+  }
+
+  .user-chip {
+    padding: 4px;
+  }
+}
+
+
 /* ===================== RESPONSIVE: SMALL TABLET ===================== */
 
 @media (max-width: 768px) {
 
-  .movie-navbar ion-toolbar {
-    --min-height: 66px;
+  /* navbar: brand on the left, avatar + buttons on the right */
 
-    padding: 0 14px;
-  }
-
-  .brand-icon {
-    width: 37px;
-    height: 37px;
-
-    border-radius: 12px;
-  }
-
-  .brand-name {
-    font-size: 14px;
+  .navbar {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 24px;
   }
 
   .navbar-title {
-    font-size: 13px;
+    display: none;
   }
 
-  .navbar-actions {
-    gap: 6px;
+  .btn-label {
+    display: none;
   }
 
-  .home-btn {
-    height: 37px;
+  .glass-btn--pill {
+    --padding-start: 0;
+    --padding-end: 0;
+    width: 40px;
 
-    font-size: 11px;
+    ion-icon {
+      margin: 0;
+    }
   }
 
-  .theme-toggle {
-    width: 37px;
-    height: 37px;
-  }
+  /* page */
 
   .hero-content {
     grid-template-columns: 220px minmax(0, 1fr);
@@ -1020,60 +1253,6 @@
 
 @media (max-width: 580px) {
 
-  .movie-navbar ion-toolbar {
-    --min-height: 62px;
-
-    padding: 0 10px;
-  }
-
-  .navbar-brand {
-    gap: 7px;
-  }
-
-  .brand-icon {
-    width: 34px;
-    height: 34px;
-
-    border-radius: 10px;
-
-    ion-icon {
-      font-size: 18px;
-    }
-  }
-
-  .brand-name {
-    font-size: 12px;
-  }
-
-  .navbar-title {
-    font-size: 12px;
-  }
-
-  .navbar-actions {
-    gap: 4px;
-  }
-
-  .home-btn {
-    width: 38px;
-    min-width: 38px;
-
-    padding: 0;
-
-    span {
-      display: none;
-    }
-
-    ion-icon {
-      margin: 0;
-    }
-  }
-
-  .theme-toggle {
-    width: 35px;
-    height: 35px;
-  }
-
-
   /* HERO */
 
   .movie-hero {
@@ -1095,6 +1274,27 @@
       linear-gradient(
         0deg,
         #100e18 0%,
+        transparent 35%
+      );
+  }
+
+  /* HERO (light mode, mobile) */
+
+  .movie-details-content.light-mode .hero-overlay {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(246, 243, 251, 0.70) 0%,
+        rgba(246, 243, 251, 0.92) 45%,
+        rgba(246, 243, 251, 0.98) 100%
+      );
+  }
+
+  .movie-details-content.light-mode .hero-gradient {
+    background:
+      linear-gradient(
+        0deg,
+        #f6f3fb 0%,
         transparent 35%
       );
   }
@@ -1236,11 +1436,7 @@
 @media (max-width: 380px) {
 
   .brand-name {
-    display: none;
-  }
-
-  .navbar-title {
-    font-size: 11px;
+    font-size: 17px;
   }
 
   .hero-content {

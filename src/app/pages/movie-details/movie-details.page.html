@@ -1,53 +1,91 @@
-<ion-header class="movie-navbar">
+<ion-header class="movie-navbar" [class.light-mode]="!isDark">
   <ion-toolbar>
 
-    <!-- BRAND -->
-    <div class="navbar-brand" slot="start">
-      <div class="brand-icon">
-        <ion-icon name="film-outline"></ion-icon>
+    <div class="navbar">
+
+      <!-- BRAND -->
+      <div class="brand">
+        <div class="brand-icon">
+          <ion-icon name="film-outline"></ion-icon>
+        </div>
+
+        <span class="brand-name">
+          Cine<span class="brand-name-accent">Match</span>
+        </span>
       </div>
 
-      <span class="brand-name">
-        Cine<span>Match</span>
-      </span>
-    </div>
+      <!-- CENTER TITLE -->
+      <div class="navbar-title">
+        Movie Details
+      </div>
 
-    <!-- CENTER TITLE -->
-    <div class="navbar-title">
-      Movie Details
-    </div>
+      <!-- RIGHT: USER CHIP + ACTIONS -->
+      <div class="header-right">
 
-    <!-- RIGHT ACTIONS -->
-    <div class="navbar-actions" slot="end">
+        <!-- USER CHIP (click = open profile) -->
+        <div
+          class="user-chip"
+          *ngIf="userName"
+          role="button"
+          tabindex="0"
+          aria-label="Open my profile"
+          style="cursor: pointer;"
+          (click)="goToProfile()"
+          (keydown.enter)="goToProfile()">
 
-      <!-- HOME BUTTON -->
-      <ion-button
-        class="home-btn"
-        fill="clear"
-        (click)="goBack()"
-        aria-label="Go to home">
+          <img
+            *ngIf="userPhoto"
+            class="user-avatar"
+            [src]="userPhoto"
+            [alt]="userName">
 
-        <ion-icon
-          name="arrow-back-outline"
-          slot="start">
-        </ion-icon>
+          <span
+            *ngIf="!userPhoto"
+            class="user-avatar user-avatar--initial">
+            {{ userInitial }}
+          </span>
 
-        <span>Home</span>
-      </ion-button>
+          <div class="user-text">
+            <span class="user-name">{{ userName }}</span>
+            <span class="user-role">{{ userRole }}</span>
+          </div>
 
-      <!-- THEME TOGGLE -->
-      <ion-button
-        class="theme-toggle"
-        fill="clear"
-        (click)="toggleTheme()"
-        aria-label="Toggle theme">
+        </div>
 
-        <ion-icon
-          [name]="isDark ? 'sunny-outline' : 'moon-outline'"
-          slot="icon-only">
-        </ion-icon>
+        <div class="header-actions">
 
-      </ion-button>
+          <!-- HOME BUTTON -->
+          <ion-button
+            class="glass-btn glass-btn--pill"
+            fill="clear"
+            (click)="goBack()"
+            aria-label="Go to home">
+
+            <ion-icon
+              name="arrow-back-outline"
+              slot="start">
+            </ion-icon>
+
+            <span class="btn-label">Home</span>
+          </ion-button>
+
+          <!-- THEME TOGGLE -->
+          <ion-button
+            class="glass-btn glass-btn--round"
+            fill="clear"
+            (click)="toggleTheme()"
+            aria-label="Toggle theme">
+
+            <ion-icon
+              [name]="isDark ? 'sunny-outline' : 'moon-outline'"
+              slot="icon-only">
+            </ion-icon>
+
+          </ion-button>
+
+        </div>
+
+      </div>
 
     </div>
 
@@ -55,7 +93,10 @@
 </ion-header>
 
 
-<ion-content [fullscreen]="true" class="movie-details-content">
+<ion-content
+  [fullscreen]="true"
+  class="movie-details-content"
+  [class.light-mode]="!isDark">
 
   <!-- ================= LOADING ================= -->
 

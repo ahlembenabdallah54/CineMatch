@@ -34,6 +34,7 @@ import {
 
 import { MovieService, MovieDetails } from '../../services/movie';
 import { ThemeService } from '../../services/theme.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-movie-details',
@@ -56,10 +57,16 @@ export class MovieDetailsPage implements OnInit {
   private movieService = inject(MovieService);
   private cdr = inject(ChangeDetectorRef);
   private themeService = inject(ThemeService);
+  private authService = inject(AuthService);
 
   movie: MovieDetails | null = null;
   loading = true;
   error = false;
+
+  // Navbar user info (display only)
+  userName = '';
+  userPhoto = '';
+  userRole = 'user';
 
   constructor() {
     addIcons({
@@ -79,11 +86,18 @@ export class MovieDetailsPage implements OnInit {
     return this.themeService.isDarkMode;
   }
 
+  // First letter shown when the user has no photo
+  get userInitial(): string {
+    return this.userName ? this.userName.charAt(0).toUpperCase() : '?';
+  }
+
   toggleTheme(): void {
     this.themeService.toggleTheme();
   }
 
   ngOnInit(): void {
+    this.loadUserProfile();
+
     const movieId = Number(this.route.snapshot.paramMap.get('id'));
 
     if (!movieId || isNaN(movieId)) {
@@ -94,6 +108,23 @@ export class MovieDetailsPage implements OnInit {
     }
 
     this.loadMovieDetails(movieId);
+  }
+
+  // Load the signed-in user's name, photo and role for the navbar
+  private async loadUserProfile(): Promise<void> {
+    try {
+      const profile = await this.authService.getCurrentUserProfile();
+
+      if (profile) {
+        this.userName = String(profile['firstName'] ?? '').trim();
+        this.userPhoto = String(profile['photoDataUrl'] ?? '');
+        this.userRole = String(profile['role'] ?? 'user');
+      }
+    } catch (error) {
+      console.error('Unable to load user profile:', error);
+    } finally {
+      this.cdr.detectChanges();
+    }
   }
 
   loadMovieDetails(movieId: number): void {
@@ -133,6 +164,11 @@ export class MovieDetailsPage implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/home']);
+  }
+
+  // Open the user's profile page (click on the avatar chip)
+  goToProfile(): void {
+    this.router.navigate(['/profile']); // <- change if your route is different
   }
 
   formatRuntime(runtime: number | null): string {
