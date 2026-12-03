@@ -9,7 +9,7 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -62,6 +62,7 @@ import { Capacitor } from '@capacitor/core';
 export class ProfilePage implements OnInit, OnDestroy {
 
   user: AppUser | null = null;
+  cameFromAdmin = false;
 
   loading = true;
   errorMessage = '';
@@ -97,6 +98,7 @@ export class ProfilePage implements OnInit, OnDestroy {
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
     private router: Router,
+    private route: ActivatedRoute,
     private themeService: ThemeService
   ) {
     // Register icons used in the template (avoids runtime SVG fetch)
@@ -112,13 +114,23 @@ export class ProfilePage implements OnInit, OnDestroy {
     this.themeService.toggleTheme();
   }
 
-  // NAVIGATE BACK TO HOME
+  // NAVIGATE BACK
   goHome(): void {
-    this.router.navigate(['/home']);
+    this.router.navigate([this.cameFromAdmin ? '/admin' : '/home']);
   }
 
   // INITIALIZE
   async ngOnInit() {
+    const requestedFromAdmin =
+      this.route.snapshot.queryParamMap.get('from') === 'admin';
+
+    if (requestedFromAdmin) {
+      const profile = await this.authService.getCurrentUserProfile();
+      this.cameFromAdmin = profile?.['role'] === 'admin';
+    } else {
+      this.cameFromAdmin = false;
+    }
+
     await this.loadProfile();
   }
 

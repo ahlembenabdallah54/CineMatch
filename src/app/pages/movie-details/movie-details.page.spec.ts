@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MovieDetailsPage } from './movie-details.page';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('MovieDetailsPage', () => {
   let component: MovieDetailsPage;

@@ -23,16 +23,16 @@
       <!-- Center: Page title -->
       <ion-title class="topbar-title">My Profile</ion-title>
 
-      <!-- Right: Home + Theme toggle -->
+      <!-- Right: Back + Theme toggle -->
       <div class="topbar-actions">
 
-        <!-- Back to Home -->
+        <!-- Back to previous interface -->
         <button
           type="button"
           class="back-home-btn"
           (click)="goHome()"
-          aria-label="Back to home"
-          title="Back to home">
+          [attr.aria-label]="cameFromAdmin ? 'Back to admin dashboard' : 'Back to home'"
+          [attr.title]="cameFromAdmin ? 'Back to admin dashboard' : 'Back to home'">
 
           <svg
             viewBox="0 0 24 24"
@@ -48,7 +48,7 @@
             <path d="M9 12h12"/>
           </svg>
 
-          <span>Home</span>
+          <span>{{ cameFromAdmin ? 'Back' : 'Home' }}</span>
         </button>
 
         <!-- Theme toggle -->

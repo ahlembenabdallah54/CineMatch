@@ -14,14 +14,16 @@ import {
 import { AuthService } from '../services/auth.service';
 import { MovieService, Movie } from '../services/movie';
 import { ThemeService } from '../services/theme.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { addIcons } from 'ionicons';
 import {
   logOutOutline,
   searchOutline,
   moonOutline,
-  sunnyOutline
+  sunnyOutline,
+  heart,
+  heartOutline
 } from 'ionicons/icons';
 
 import {
@@ -31,6 +33,8 @@ import {
   distinctUntilChanged,
   switchMap
 } from 'rxjs';
+
+import { FavoriteService } from '../services/favorite.service';
 
 @Component({
   selector: 'app-home',
@@ -44,7 +48,8 @@ import {
     IonHeader,
     IonToolbar,
     IonContent,
-    DecimalPipe
+    DecimalPipe,
+    RouterLink
   ],
 })
 export class HomePage implements OnInit, OnDestroy {
@@ -54,7 +59,9 @@ export class HomePage implements OnInit, OnDestroy {
       logOutOutline,
       searchOutline,
       moonOutline,
-      sunnyOutline
+      sunnyOutline,
+      heart,
+      heartOutline
     });
   }
 
@@ -83,6 +90,14 @@ export class HomePage implements OnInit, OnDestroy {
   private searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
 
+  private favoriteService = inject(FavoriteService);
+
+  // IDs of the user's favorite movies
+  favoriteIds = new Set<string>();
+
+  // IDs of movies currently being updated
+  updatingFavoriteIds = new Set<string>();
+
   // First letter shown when the user has no photo
   get userInitial(): string {
     return this.userName ? this.userName.charAt(0).toUpperCase() : '?';
@@ -91,6 +106,7 @@ export class HomePage implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadUserProfile();
     this.loadPopularMovies();
+    this.loadFavorites();
 
     this.searchSubscription = this.searchSubject.pipe(
       debounceTime(400),
@@ -211,5 +227,69 @@ export class HomePage implements OnInit, OnDestroy {
     } finally {
       this.loadingLogout = false;
     }
+  }
+  // Load favorite movie IDs from Firestore
+  async loadFavorites(): Promise<void> {
+    try {
+      const ids = await this.favoriteService.getFavoriteIds();
+
+      this.favoriteIds = new Set(ids);
+
+    } catch (error) {
+      console.error('Unable to load favorites:', error);
+    } finally {
+      this.cdr.detectChanges();
+    }
+  }
+
+  // Check whether a movie is a favorite
+  isFavorite(movieId: number): boolean {
+    return this.favoriteIds.has(String(movieId));
+  }
+  isFavoriteUpdating(movieId: number): boolean {
+  return this.updatingFavoriteIds.has(String(movieId));
+}
+
+  // Add or remove a favorite
+  async toggleFavorite(movie: Movie, event: Event): Promise<void> {
+    // Prevent opening movie details when clicking the heart
+    event.stopPropagation();
+
+    const movieId = String(movie.id);
+
+    if (this.updatingFavoriteIds.has(movieId)) {
+      return;
+    }
+
+    this.updatingFavoriteIds.add(movieId);
+    this.cdr.detectChanges();
+
+    try {
+      if (this.favoriteIds.has(movieId)) {
+
+        await this.favoriteService.removeFavorite(movieId);
+
+        this.favoriteIds.delete(movieId);
+
+        console.log('Movie removed from favorites:', movie.title);
+
+      } else {
+
+        await this.favoriteService.addFavorite(movieId);
+
+        this.favoriteIds.add(movieId);
+
+        console.log('Movie added to favorites:', movie.title);
+      }
+
+    } catch (error) {
+      console.error('Favorite operation failed:', error);
+    } finally {
+      this.updatingFavoriteIds.delete(movieId);
+      this.cdr.detectChanges();
+    }
+  }
+    goToProfile(): void {
+    this.router.navigate(['/profile']);
   }
 }
