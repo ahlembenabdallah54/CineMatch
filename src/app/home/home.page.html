@@ -70,7 +70,8 @@
       <div class="header-right">
 
         @if (userName || userPhoto) {
-          <div class="user-chip">
+          <div class="user-chip" (click)="goToProfile()"
+            aria-label="Open profile">
 
             @if (userPhoto) {
               <img class="user-avatar" [src]="userPhoto" [alt]="userName || 'Profile photo'" />
@@ -89,6 +90,13 @@
         }
 
         <ion-buttons class="header-actions">
+          <ion-button
+            class="glass-btn"
+            routerLink="/favorites"
+          >
+            <ion-icon slot="start" name="heart"></ion-icon>
+            <span class="btn-label">Favorites</span>
+          </ion-button>
 
           <!-- Theme toggle -->
           <ion-button
@@ -248,6 +256,21 @@
                   class="movie-poster"
                   loading="lazy"
                 />
+                <button
+                  type="button"
+                  class="favorite-button"
+                  [class.is-favorite]="isFavorite(movie.id)"
+                  [disabled]="isFavoriteUpdating(movie.id)"
+                  (click)="toggleFavorite(movie, $event)"
+                  [attr.aria-label]="isFavorite(movie.id)
+                    ? 'Remove ' + movie.title + ' from favorites'
+                    : 'Add ' + movie.title + ' to favorites'"
+                  [attr.aria-pressed]="isFavorite(movie.id)"
+                >
+                  <ion-icon
+                    [name]="isFavorite(movie.id) ? 'heart' : 'heart-outline'"
+                  ></ion-icon>
+                </button>
 
                 @if (movie.vote_average > 0) {
                   <span class="rating">

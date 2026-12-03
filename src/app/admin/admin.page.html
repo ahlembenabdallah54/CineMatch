@@ -1,20 +1,78 @@
 
-<ion-header>
+<ion-header class="home-header" [translucent]="false">
   <ion-toolbar>
-    <ion-title>CineMatch Admin</ion-title>
+    <nav class="navbar" aria-label="Admin navigation">
+      <div class="brand" aria-label="CineMatch">
+        <svg class="brand-logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+          <defs>
+            <linearGradient id="adminLogoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8b5cf6" />
+              <stop offset="1" stop-color="#ec4899" />
+            </linearGradient>
+            <clipPath id="adminLogoLens">
+              <circle cx="15.5" cy="20" r="9" />
+            </clipPath>
+          </defs>
+          <rect width="40" height="40" rx="12" fill="url(#adminLogoBg)" />
+          <circle cx="15.5" cy="20" r="9" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.9" />
+          <circle cx="24.5" cy="20" r="9" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.9" />
+          <circle cx="24.5" cy="20" r="9" fill="#fff" clip-path="url(#adminLogoLens)" />
+          <path d="M18.2 16.6 L18.2 23.4 L23.4 20 Z" fill="#8b5cf6" />
+        </svg>
+        <span class="brand-name">Cine<span class="brand-name-accent">Match</span></span>
+      </div>
 
-    <ion-buttons slot="end">
-      <ion-button  (click)="logout()">
-        <ion-icon name="log-out-outline" slot="start"></ion-icon>
-        Logout
-      </ion-button>
-    </ion-buttons>
+      <div class="navbar-title">Admin Dashboard</div>
+
+      <div class="header-right">
+        @if (adminName || adminPhoto) {
+          <button
+            type="button"
+            class="user-chip"
+            (click)="goToProfile()"
+            aria-label="Open profile"
+          >
+            @if (adminPhoto) {
+              <img class="user-avatar" [src]="adminPhoto" [alt]="adminName || 'Profile photo'" />
+            } @else {
+              <span class="user-avatar user-avatar--initial" aria-hidden="true">{{ adminInitial }}</span>
+            }
+            @if (adminName) {
+              <span class="user-text">
+                <span class="user-name">{{ adminName }}</span>
+                <span class="user-role">Admin</span>
+              </span>
+            }
+          </button>
+        }
+
+        <ion-buttons class="header-actions">
+          <ion-button
+            class="glass-btn glass-btn--round"
+            fill="clear"
+            (click)="toggleTheme()"
+            aria-label="Toggle theme"
+          >
+            <ion-icon [name]="isDark ? 'sunny-outline' : 'moon-outline'" slot="icon-only"></ion-icon>
+          </ion-button>
+          <ion-button
+            class="glass-btn glass-btn--pill"
+            fill="clear"
+            (click)="logout()"
+            aria-label="Logout"
+          >
+            <ion-icon name="log-out-outline" slot="start"></ion-icon>
+            <span class="btn-label">Logout</span>
+          </ion-button>
+        </ion-buttons>
+      </div>
+    </nav>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content [fullscreen]="true" class="admin-content">
 
-  <div class="admin-container">
+  <main class="admin-container">
 
     <!-- Dashboard heading -->
     <div class="dashboard-heading">
@@ -171,6 +229,6 @@
 
     </section>
 
-  </div>
+  </main>
 
 </ion-content>

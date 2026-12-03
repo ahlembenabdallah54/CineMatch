@@ -1,7 +1,11 @@
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { logOutOutline } from 'ionicons/icons';
+import {
+  logOutOutline,
+  moonOutline,
+  sunnyOutline
+} from 'ionicons/icons';
 import { addIcons } from 'ionicons';
 import {
   IonHeader,
@@ -27,6 +31,7 @@ import {
 import { UserService } from '../services/user.service';
 import { AuthService } from '../services/auth.service';
 import { FormsModule } from '@angular/forms';
+import { ThemeService } from '../services/theme.service';
 interface AdminUser {
   uid: string;
   firstName: string;
@@ -66,15 +71,22 @@ interface AdminUser {
 })
 export class AdminPage {
     constructor() {
-      addIcons({logOutOutline});
+      addIcons({
+        logOutOutline,
+        moonOutline,
+        sunnyOutline
+      });
   
     }
   private userService = inject(UserService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private alertController = inject(AlertController);
+  private themeService = inject(ThemeService);
 
   users: AdminUser[] = [];
+  adminName = '';
+  adminPhoto = '';
 
   searchTerm = '';
   loading = true;
@@ -119,7 +131,38 @@ export class AdminPage {
 
   // Load users whenever the page opens
   async ionViewWillEnter(): Promise<void> {
-    await this.loadUsers();
+    const isAdmin = await this.loadAdminProfile();
+    if (isAdmin) {
+      await this.loadUsers();
+    }
+  }
+
+  async loadAdminProfile(): Promise<boolean> {
+    try {
+      const profile = await this.authService.getCurrentUserProfile();
+      if (profile) {
+        if (profile['role'] !== 'admin') {
+          await this.router.navigateByUrl('/home', { replaceUrl: true });
+          return false;
+        }
+
+        this.adminName =
+          `${profile['firstName'] || ''} ${profile['lastName'] || ''}`.trim();
+        this.adminPhoto = profile['photoDataUrl'] || '';
+        return true;
+      }
+    } catch (error) {
+      console.error('Unable to load admin profile:', error);
+    } finally {
+      this.cdr.detectChanges();
+    }
+
+    await this.router.navigateByUrl('/home', { replaceUrl: true });
+    return false;
+  }
+
+  get adminInitial(): string {
+    return this.adminName ? this.adminName.charAt(0).toUpperCase() : '?';
   }
 
     async loadUsers(): Promise<void> {
@@ -207,6 +250,20 @@ export class AdminPage {
 
   getInitials(user: AdminUser): string {
     return `${user.firstName?.charAt(0) ?? ''}${user.lastName?.charAt(0) ?? ''}`.toUpperCase();
+  }
+
+  goToProfile(): void {
+    this.router.navigate(['/profile'], {
+      queryParams: { from: 'admin' }
+    });
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
+
+  get isDark(): boolean {
+    return this.themeService.isDarkMode;
   }
 
   async logout(): Promise<void> {

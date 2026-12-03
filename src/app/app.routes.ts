@@ -31,6 +31,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/movie-details/movie-details.page').then((m) => m.MovieDetailsPage),
   },
   {
+    path: 'favorites',
+    loadComponent: () =>
+      import('./pages/favorites/favorites.page')
+        .then(m => m.FavoritesPage)
+  },
+  {
     path: '**',
     redirectTo: 'login',
   },
