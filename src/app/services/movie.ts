@@ -32,6 +32,17 @@ export interface MovieResponse {
   total_pages: number;
   total_results: number;
 }
+export interface MovieCastMember {
+  id: number;
+  name: string;
+  character: string;
+  order: number;
+}
+
+export interface MovieCredits {
+  id: number;
+  cast: MovieCastMember[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -75,6 +86,16 @@ export class MovieService {
 
     return this.http.get<MovieDetails>(
       `${this.baseUrl}/movie/${movieId}`,
+      { params }
+    );
+  }
+  // Get movie actors and credits
+  getMovieCredits(movieId: number): Observable<MovieCredits> {
+    const params = new HttpParams()
+      .set('api_key', this.apiKey);
+
+    return this.http.get<MovieCredits>(
+      `${this.baseUrl}/movie/${movieId}/credits`,
       { params }
     );
   }

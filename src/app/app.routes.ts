@@ -37,6 +37,12 @@ export const routes: Routes = [
         .then(m => m.FavoritesPage)
   },
   {
+    path: 'matching',
+    loadComponent: () =>
+      import('./pages/matching/matching.page')
+        .then(m => m.MatchingPage)
+  },
+  {
     path: '**',
     redirectTo: 'login',
   },

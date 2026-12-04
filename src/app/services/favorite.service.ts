@@ -17,7 +17,7 @@ import {
 } from '@angular/fire/firestore';
 
 import { AuthService } from './auth.service';
-
+import { MatchProfileService } from './match-profiles.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -26,6 +26,7 @@ export class FavoriteService {
   private authService = inject(AuthService);
   private firestore = inject(Firestore);
   private injector = inject(EnvironmentInjector);
+  private matchProfileService = inject(MatchProfileService);
 
   // ADD TO FAVORITES
   async addFavorite(movieId: string): Promise<void> {
@@ -53,6 +54,12 @@ export class FavoriteService {
         addedAt: serverTimestamp()
       })
     );
+    // Refresh the user's matching profile
+    try {
+      await this.matchProfileService.refreshCurrentUserProfile();
+    } catch (error) {
+      console.error('Could not refresh matching profile:', error);
+    }
   }
 
   // REMOVE FROM FAVORITES
@@ -78,6 +85,12 @@ export class FavoriteService {
       this.injector,
       () => deleteDoc(favoriteRef)
     );
+    // Refresh the user's matching profile
+    try {
+      await this.matchProfileService.refreshCurrentUserProfile();
+    } catch (error) {
+      console.error('Could not refresh matching profile:', error);
+    }
   }
 
   // GET ALL FAVORITE MOVIE IDS

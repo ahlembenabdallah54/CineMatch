@@ -52,7 +52,6 @@ interface AdminUser {
     CommonModule,
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonContent,
     IonButton,
     IonButtons,
