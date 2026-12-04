@@ -44,7 +44,6 @@ import { AuthService } from '../../services/auth.service';
     CommonModule,
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonContent,
     IonButton,
     IonIcon,

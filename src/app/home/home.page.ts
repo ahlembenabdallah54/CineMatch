@@ -23,7 +23,8 @@ import {
   moonOutline,
   sunnyOutline,
   heart,
-  heartOutline
+  heartOutline,
+  peopleOutline
 } from 'ionicons/icons';
 
 import {
@@ -61,7 +62,8 @@ export class HomePage implements OnInit, OnDestroy {
       moonOutline,
       sunnyOutline,
       heart,
-      heartOutline
+      heartOutline,
+      peopleOutline
     });
   }
 
