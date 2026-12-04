@@ -1,0 +1,18 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="cmLogoBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"></stop>
+      <stop offset="1" stop-color="#ec4899"></stop>
+    </linearGradient>
+    <clipPath id="cmLogoLens">
+      <circle cx="15.5" cy="20" r="9"></circle>
+    </clipPath>
+  </defs>
+
+  <rect width="40" height="40" rx="12" fill="url(#cmLogoBg)"></rect>
+  <circle cx="15.5" cy="20" r="9" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.9"></circle>
+  <circle cx="24.5" cy="20" r="9" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.9"></circle>
+  <circle cx="24.5" cy="20" r="9" fill="#fff" clip-path="url(#cmLogoLens)"></circle>
+  <path d="M18.2 16.6 L18.2 23.4 L23.4 20 Z" fill="#8b5cf6"></path>
+</svg>
