@@ -44,6 +44,21 @@ export interface MovieCredits {
   cast: MovieCastMember[];
 }
 
+// Combined filters used by the Discover studio on the Home page
+export interface DiscoverFilters {
+  genreId?: number | null;
+  releaseFrom?: string | null;   // YYYY-MM-DD
+  releaseTo?: string | null;     // YYYY-MM-DD
+  country?: string | null;       // ISO 3166-1 code, e.g. 'FR'
+  language?: string | null;      // ISO 639-1 code, e.g. 'ko'
+  minRating?: number | null;
+  minVotes?: number | null;
+  maxVotes?: number | null;
+  minRuntime?: number | null;
+  maxRuntime?: number | null;
+  sortBy?: string;               // e.g. 'popularity.desc'
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -62,6 +77,75 @@ export class MovieService {
 
     return this.http.get<MovieResponse>(
       `${this.baseUrl}/movie/popular`,
+      { params }
+    );
+  }
+
+  // Get movies belonging to a selected genre
+  getMoviesByGenre(genreId: number, page: number = 1): Observable<MovieResponse> {
+    const params = new HttpParams()
+      .set('api_key', this.apiKey)
+      .set('with_genres', genreId.toString())
+      .set('page', page.toString())
+      .set('sort_by', 'popularity.desc');
+
+    return this.http.get<MovieResponse>(
+      `${this.baseUrl}/discover/movie`,
+      { params }
+    );
+  }
+
+  // Discover movies with any combination of genre, year, country, language,
+  // rating, votes and runtime filters
+  discoverMovies(filters: DiscoverFilters, page: number = 1): Observable<MovieResponse> {
+    let params = new HttpParams()
+      .set('api_key', this.apiKey)
+      .set('page', page.toString())
+      .set('include_adult', 'false')
+      .set('sort_by', filters.sortBy ?? 'popularity.desc');
+
+    if (filters.genreId !== null && filters.genreId !== undefined) {
+      params = params.set('with_genres', filters.genreId.toString());
+    }
+
+    if (filters.releaseFrom) {
+      params = params.set('primary_release_date.gte', filters.releaseFrom);
+    }
+
+    if (filters.releaseTo) {
+      params = params.set('primary_release_date.lte', filters.releaseTo);
+    }
+
+    if (filters.country) {
+      params = params.set('with_origin_country', filters.country);
+    }
+
+    if (filters.language) {
+      params = params.set('with_original_language', filters.language);
+    }
+
+    if (filters.minRating !== null && filters.minRating !== undefined) {
+      params = params.set('vote_average.gte', filters.minRating.toString());
+    }
+
+    if (filters.minVotes !== null && filters.minVotes !== undefined) {
+      params = params.set('vote_count.gte', filters.minVotes.toString());
+    }
+
+    if (filters.maxVotes !== null && filters.maxVotes !== undefined) {
+      params = params.set('vote_count.lte', filters.maxVotes.toString());
+    }
+
+    if (filters.minRuntime !== null && filters.minRuntime !== undefined) {
+      params = params.set('with_runtime.gte', filters.minRuntime.toString());
+    }
+
+    if (filters.maxRuntime !== null && filters.maxRuntime !== undefined) {
+      params = params.set('with_runtime.lte', filters.maxRuntime.toString());
+    }
+
+    return this.http.get<MovieResponse>(
+      `${this.baseUrl}/discover/movie`,
       { params }
     );
   }

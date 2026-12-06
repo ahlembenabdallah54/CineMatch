@@ -87,9 +87,9 @@
         <button
           type="button"
           class="icon-btn"
-          (click)="logout()"
+          (click)="confirmLogout()"
           [disabled]="loadingLogout"
-          [attr.aria-label]="loadingLogout ? 'Logging out' : 'Logout'"
+          aria-label="Logout"
         >
           <ion-icon name="log-out-outline"></ion-icon>
         </button>
@@ -291,78 +291,78 @@
 
               @if (isTabLimited) {
                 <p class="studio-hint">
-                  This filter works on browse results. Clear your search to use it.
+                  This filter is currently unavailable.
                 </p>
-              }
+              } @else {
+                @switch (activeTab) {
 
-              @switch (activeTab) {
-
-                @case ('year') {
-                  @for (year of yearOptions; track year.id; let i = $index) {
-                    <button
-                      type="button"
-                      class="opt opt--year"
-                      [class.selected]="selectedYearId === year.id"
-                      [attr.aria-pressed]="selectedYearId === year.id"
-                      [style.animation-delay.ms]="i * 22"
-                      (click)="selectYear(year.id)"
-                    >
-                      {{ year.label }}
-                    </button>
+                  @case ('year') {
+                    @for (year of yearOptions; track year.id; let i = $index) {
+                      <button
+                        type="button"
+                        class="opt"
+                        [class.selected]="selectedYearId === year.id"
+                        [attr.aria-pressed]="selectedYearId === year.id"
+                        [style.animation-delay.ms]="i * 22"
+                        (click)="selectYear(year.id)"
+                      >
+                        {{ year.label }}
+                      </button>
+                    }
                   }
-                }
 
-                @case ('country') {
-                  @for (country of countries; track country.name; let i = $index) {
-                    <button
-                      type="button"
-                      class="opt"
-                      [class.selected]="selectedCountry === country.code"
-                      [attr.aria-pressed]="selectedCountry === country.code"
-                      [style.animation-delay.ms]="i * 22"
-                      (click)="selectCountry(country.code)"
-                    >
-                      <span class="opt-badge" aria-hidden="true">{{ country.badge }}</span>
-                      <span>{{ country.name }}</span>
-                    </button>
+                  @case ('country') {
+                    @for (country of countries; track country.name; let i = $index) {
+                      <button
+                        type="button"
+                        class="opt"
+                        [class.selected]="selectedCountry === country.code"
+                        [attr.aria-pressed]="selectedCountry === country.code"
+                        [style.animation-delay.ms]="i * 22"
+                        (click)="selectCountry(country.code)"
+                      >
+                        <span class="opt-badge" aria-hidden="true">{{ country.badge }}</span>
+                        <span>{{ country.name }}</span>
+                      </button>
+                    }
                   }
-                }
 
-                @case ('language') {
-                  @for (language of languages; track language.name; let i = $index) {
-                    <button
-                      type="button"
-                      class="opt"
-                      [class.selected]="selectedLanguage === language.code"
-                      [attr.aria-pressed]="selectedLanguage === language.code"
-                      [style.animation-delay.ms]="i * 22"
-                      (click)="selectLanguage(language.code)"
-                    >
-                      <span class="opt-badge" aria-hidden="true">{{ language.badge }}</span>
-                      <span>{{ language.name }}</span>
-                    </button>
+                  @case ('language') {
+                    @for (language of languages; track language.name; let i = $index) {
+                      <button
+                        type="button"
+                        class="opt"
+                        [class.selected]="selectedLanguage === language.code"
+                        [attr.aria-pressed]="selectedLanguage === language.code"
+                        [style.animation-delay.ms]="i * 22"
+                        (click)="selectLanguage(language.code)"
+                      >
+                        <span class="opt-badge" aria-hidden="true">{{ language.badge }}</span>
+                        <span>{{ language.name }}</span>
+                      </button>
+                    }
                   }
-                }
 
-                @case ('collection') {
-                  @for (collection of collections; track collection.id; let i = $index) {
-                    <button
-                      type="button"
-                      class="opt-card"
-                      [class.selected]="selectedCollectionId === collection.id"
-                      [attr.aria-pressed]="selectedCollectionId === collection.id"
-                      [style.animation-delay.ms]="i * 30"
-                      (click)="selectCollection(collection.id)"
-                    >
-                      <span class="card-icon">
-                        <ion-icon [name]="collection.icon" aria-hidden="true"></ion-icon>
-                      </span>
-                      <span class="card-name">{{ collection.name }}</span>
-                      <span class="card-hint">{{ collection.hint }}</span>
-                    </button>
+                  @case ('collection') {
+                    @for (collection of collections; track collection.id; let i = $index) {
+                      <button
+                        type="button"
+                        class="opt-card"
+                        [class.selected]="selectedCollectionId === collection.id"
+                        [attr.aria-pressed]="selectedCollectionId === collection.id"
+                        [style.animation-delay.ms]="i * 30"
+                        (click)="selectCollection(collection.id)"
+                      >
+                        <span class="card-icon">
+                          <ion-icon [name]="collection.icon" aria-hidden="true"></ion-icon>
+                        </span>
+                        <span class="card-name">{{ collection.name }}</span>
+                        <span class="card-hint">{{ collection.hint }}</span>
+                      </button>
+                    }
                   }
-                }
 
+                }
               }
             </div>
           }
@@ -544,5 +544,58 @@
     </section>
 
   </div>
+
+  <!-- Logout confirmation dialog -->
+  @if (showLogoutConfirmation) {
+    <div
+      class="logout-dialog-backdrop"
+      (click)="closeLogoutConfirmation()"
+      (keydown.escape)="closeLogoutConfirmation()"
+    >
+      <section
+        class="logout-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="logout-dialog-title"
+        aria-describedby="logout-dialog-description"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="logout-dialog-icon" aria-hidden="true">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </div>
+
+        <h2 id="logout-dialog-title">Leaving so soon?</h2>
+        <p id="logout-dialog-description">
+          Are you sure you want to log out of CineMatch?
+          You can sign back in anytime.
+        </p>
+
+        <div class="logout-dialog-actions">
+          <button
+            type="button"
+            class="logout-dialog-cancel"
+            (click)="closeLogoutConfirmation()"
+            [disabled]="loadingLogout"
+          >
+            Stay here
+          </button>
+
+          <button
+            type="button"
+            class="logout-dialog-confirm"
+            (click)="logout()"
+            [disabled]="loadingLogout"
+          >
+            @if (loadingLogout) {
+              <span>Logging out...</span>
+            } @else {
+              <ion-icon name="log-out-outline"></ion-icon>
+              <span>Yes, log out</span>
+            }
+          </button>
+        </div>
+      </section>
+    </div>
+  }
 
 </ion-content>

@@ -15,8 +15,6 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-  IonCard,
-  IonCardContent,
   IonButton,
   IonIcon,
   IonAvatar,
@@ -50,8 +48,6 @@ import { Capacitor } from '@capacitor/core';
     IonHeader,
     IonTitle,
     IonToolbar,
-    IonCard,
-    IonCardContent,
     IonButton,
     IonIcon,
     IonAvatar,
@@ -65,6 +61,8 @@ export class ProfilePage implements OnInit, OnDestroy {
   cameFromAdmin = false;
 
   loading = true;
+  showLogoutConfirmation = false;
+  loadingLogout = false;
   errorMessage = '';
 
   // EDIT MODE
@@ -171,6 +169,35 @@ export class ProfilePage implements OnInit, OnDestroy {
 
     return `${this.user.firstName?.charAt(0) ?? ''}${this.user.lastName?.charAt(0) ?? ''}`
       .toUpperCase();
+  }
+
+  // PROFILE COMPLETENESS (computed from the real profile fields)
+  get profileChecklist(): { label: string; done: boolean }[] {
+    if (!this.user) return [];
+
+    return [
+      { label: 'first name', done: !!this.user.firstName?.trim() },
+      { label: 'last name', done: !!this.user.lastName?.trim() },
+      { label: 'age', done: !!this.user.age },
+      { label: 'email', done: !!this.user.email?.trim() },
+      { label: 'profile photo', done: !!this.user.photoDataUrl }
+    ];
+  }
+
+  get profileCompletion(): number {
+    const items = this.profileChecklist;
+
+    if (!items.length) return 0;
+
+    const done = items.filter(item => item.done).length;
+
+    return Math.round((done / items.length) * 100);
+  }
+
+  get missingProfileItems(): string[] {
+    return this.profileChecklist
+      .filter(item => !item.done)
+      .map(item => item.label);
   }
 
   // START EDITING
@@ -421,6 +448,7 @@ export class ProfilePage implements OnInit, OnDestroy {
   }
 
   // WAIT UNTIL THE VIDEO HAS REAL FRAMES
+  // (events + polling, so a missed event can never leave the camera "starting")
   private waitForVideoReady(
     video: HTMLVideoElement,
     timeoutMs = 8000
@@ -428,33 +456,40 @@ export class ProfilePage implements OnInit, OnDestroy {
 
     return new Promise<void>((resolve, reject) => {
 
-      const events = ['loadedmetadata', 'loadeddata', 'canplay', 'playing'];
+      const events = ['loadedmetadata', 'loadeddata', 'canplay', 'playing', 'resize'];
 
-      const isReady = () =>
+      const hasFrames = () =>
         video.videoWidth > 0 &&
-        video.videoHeight > 0 &&
-        video.readyState >= 2;
+        video.videoHeight > 0;
 
-      if (isReady()) {
+      if (hasFrames()) {
         resolve();
         return;
       }
 
       const cleanup = () => {
         clearTimeout(timer);
+        clearInterval(poll);
         events.forEach(name => video.removeEventListener(name, check));
       };
 
       const check = () => {
-        if (isReady()) {
+        if (hasFrames()) {
           cleanup();
           resolve();
         }
       };
 
+      const poll = setInterval(check, 100);
+
       const timer = setTimeout(() => {
         cleanup();
-        reject(new Error('Camera preview timed out. Please try again.'));
+
+        if (hasFrames()) {
+          resolve();
+        } else {
+          reject(new Error('Camera preview timed out. Please try again.'));
+        }
       }, timeoutMs);
 
       events.forEach(name => video.addEventListener(name, check));
@@ -549,10 +584,14 @@ export class ProfilePage implements OnInit, OnDestroy {
       video.setAttribute('playsinline', 'true');
       video.srcObject = stream;
 
-      // Listeners are registered before play() so no event is missed
+      // Start waiting for frames first; play() must not block the UI
       const ready = this.waitForVideoReady(video);
 
-      await Promise.all([video.play(), ready]);
+      video.play().catch(error => {
+        console.warn('Camera play() was interrupted:', error);
+      });
+
+      await ready;
 
       if (session !== this.cameraSession) return;
 
@@ -762,11 +801,27 @@ export class ProfilePage implements OnInit, OnDestroy {
   }
 
 
-    // LOGOUT
+    // LOGOUT CONFIRMATION
+  confirmLogout() {
+    if (!this.loadingLogout) {
+      this.showLogoutConfirmation = true;
+    }
+  }
+
+  closeLogoutConfirmation() {
+    if (!this.loadingLogout) {
+      this.showLogoutConfirmation = false;
+    }
+  }
+
+  // LOGOUT
   async logout() {
 
     // Release the camera in case it is open
     this.stopCamera();
+
+    this.showLogoutConfirmation = false;
+    this.loadingLogout = true;
 
     try {
       await this.authService.logout();
@@ -777,6 +832,8 @@ export class ProfilePage implements OnInit, OnDestroy {
     } catch (error) {
       console.error('Logout error:', error);
       this.errorMessage = 'Unable to log out. Please try again.';
+    } finally {
+      this.loadingLogout = false;
       this.refreshView();
     }
   }

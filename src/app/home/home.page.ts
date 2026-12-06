@@ -144,6 +144,7 @@ export class HomePage implements OnInit, OnDestroy {
   themeService = inject(ThemeService);
 
   loadingLogout = false;
+  showLogoutConfirmation = false;
   loadingMovies = true;
 
   movies: Movie[] = [];
@@ -779,8 +780,23 @@ export class HomePage implements OnInit, OnDestroy {
     this.router.navigate(['/movie-details', movieId]);
   }
 
+  // Open the logout confirmation dialog
+  confirmLogout(): void {
+    if (!this.loadingLogout) {
+      this.showLogoutConfirmation = true;
+    }
+  }
+
+  // Close the logout confirmation dialog
+  closeLogoutConfirmation(): void {
+    if (!this.loadingLogout) {
+      this.showLogoutConfirmation = false;
+    }
+  }
+
   // Logout
   async logout(): Promise<void> {
+    this.showLogoutConfirmation = false;
     this.loadingLogout = true;
 
     try {
