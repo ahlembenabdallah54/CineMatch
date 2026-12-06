@@ -1,11 +1,14 @@
-<ion-header class="home-header" [translucent]="false">
-  <ion-toolbar>
+<ion-content [fullscreen]="true" class="home-content">
 
+  <div class="home-shell">
+
+    <!-- ======================================
+         NAVBAR (inside the glass panel)
+    ======================================= -->
     <nav class="navbar" aria-label="Main navigation">
 
       <!-- Brand -->
       <div class="brand" aria-label="CineMatch">
-
         <svg
           class="brand-logo"
           viewBox="0 0 40 40"
@@ -24,134 +27,114 @@
           </defs>
 
           <rect width="40" height="40" rx="12" fill="url(#cmLogoBg)" />
-
-          <!-- Two overlapping circles: two tastes that match -->
           <circle cx="15.5" cy="20" r="9" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.9" />
           <circle cx="24.5" cy="20" r="9" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.9" />
-
-          <!-- Shared area, filled -->
           <circle cx="24.5" cy="20" r="9" fill="#ffffff" clip-path="url(#cmLogoLens)" />
-
-          <!-- Play button in the shared area -->
           <path d="M18.2 16.6 L18.2 23.4 L23.4 20 Z" fill="#8b5cf6" />
         </svg>
 
         <span class="brand-name">Cine<span class="brand-name-accent">Match</span></span>
-
       </div>
 
-      <!-- Automatic movie search -->
-      <div class="search-box">
+      <!-- Center pill: page links + expanding search -->
+      <div class="nav-pill" [class.is-search-open]="searchFocused || searchQuery">
 
-        <ion-icon name="search-outline"></ion-icon>
+        <button type="button" class="nav-tab active" aria-current="page">Movies</button>
+        <a class="nav-tab" routerLink="/favorites">Favorites</a>
+        <a class="nav-tab" routerLink="/matching">Matches</a>
 
-        <input
-          type="text"
-          placeholder="Search for movies..."
-          aria-label="Search for movies"
-          [ngModel]="searchQuery"
-          (ngModelChange)="onSearchChange($event)"
-        />
+        <div class="nav-search" [class.is-open]="searchFocused || searchQuery">
+          <label class="nav-search-icon" for="home-search-input" aria-label="Search for movies">
+            <ion-icon name="search-outline"></ion-icon>
+          </label>
 
-        @if (searchQuery) {
-          <button
-            class="clear-search"
-            type="button"
-            (click)="clearSearch()"
-            aria-label="Clear search"
-          >
-            ✕
-          </button>
-        }
+          <input
+            id="home-search-input"
+            type="text"
+            placeholder="Search for movies..."
+            aria-label="Search for movies"
+            [ngModel]="searchQuery"
+            (ngModelChange)="onSearchChange($event)"
+            (focus)="searchFocused = true"
+            (blur)="searchFocused = false"
+          />
 
+          @if (searchQuery) {
+            <button
+              class="clear-search"
+              type="button"
+              (click)="clearSearch()"
+              aria-label="Clear search"
+            >
+              ✕
+            </button>
+          }
+        </div>
       </div>
 
-      <!-- Right side: user + actions -->
+      <!-- Right side: theme, logout, profile -->
       <div class="header-right">
 
-        @if (userName || userPhoto) {
-          <div class="user-chip" (click)="goToProfile()"
-            aria-label="Open profile">
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="toggleTheme()"
+          aria-label="Toggle theme"
+        >
+          <ion-icon [name]="themeService.isDarkMode ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+        </button>
 
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="logout()"
+          [disabled]="loadingLogout"
+          [attr.aria-label]="loadingLogout ? 'Logging out' : 'Logout'"
+        >
+          <ion-icon name="log-out-outline"></ion-icon>
+        </button>
+
+        @if (userName || userPhoto) {
+          <div
+            class="user-chip"
+            (click)="goToProfile()"
+            (keydown.enter)="goToProfile()"
+            tabindex="0"
+            role="button"
+            aria-label="Open profile"
+          >
             @if (userPhoto) {
-              <img class="user-avatar" [src]="userPhoto" [alt]="userName || 'Profile photo'" />
+              <img
+                class="user-avatar"
+                [src]="userPhoto"
+                [alt]="userName || 'Profile photo'"
+              />
             } @else {
-              <span class="user-avatar user-avatar--initial" aria-hidden="true">{{ userInitial }}</span>
+              <span class="user-avatar user-avatar--initial" aria-hidden="true">
+                {{ userInitial }}
+              </span>
             }
 
             @if (userName) {
               <span class="user-text">
                 <span class="user-name">{{ userName }}</span>
-                <span class="user-role">{{ userRole === 'admin' ? 'Admin' : 'Member' }}</span>
+                <span class="user-role">
+                  {{ userRole === 'admin' ? 'Admin' : 'Member' }}
+                </span>
               </span>
             }
-
           </div>
         }
-
-        <ion-buttons class="header-actions">
-          <ion-button
-            class="glass-btn"
-            routerLink="/favorites"
-          >
-            <ion-icon slot="start" name="heart"></ion-icon>
-            <span class="btn-label">Favorites</span>
-          </ion-button>
-          <ion-button class="glass-btn" routerLink="/matching">
-            <ion-icon slot="start" name="people-outline"></ion-icon>
-            <span class="btn-label">Matches</span>
-          </ion-button>
-
-          <!-- Theme toggle -->
-          <ion-button
-            class="glass-btn glass-btn--round"
-            fill="clear"
-            (click)="toggleTheme()"
-            aria-label="Toggle theme"
-          >
-            <ion-icon
-              [name]="themeService.isDarkMode ? 'sunny-outline' : 'moon-outline'"
-              slot="icon-only"
-            ></ion-icon>
-          </ion-button>
-
-          <!-- Logout -->
-          <ion-button
-            class="glass-btn glass-btn--pill"
-            fill="clear"
-            (click)="logout()"
-            [disabled]="loadingLogout"
-            aria-label="Logout"
-          >
-            <ion-icon name="log-out-outline" slot="start"></ion-icon>
-            <span class="btn-label">{{ loadingLogout ? 'Logging out...' : 'Logout' }}</span>
-          </ion-button>
-
-        </ion-buttons>
-
       </div>
-
     </nav>
 
-  </ion-toolbar>
-</ion-header>
-
-<ion-content [fullscreen]="true" class="home-content">
-
-  <div class="home-shell">
-
-    <!-- Welcome section -->
-    <div class="welcome-section">
-      <h1>Discover your next movie 🍿</h1>
-      <p>Explore movies everyone is watching.</p>
-    </div>
-
-    <!-- Featured row (first two popular movies, hidden while searching) -->
-    @if (!isSearching && !loadingMovies && movies.length >= 2) {
+    <!-- ======================================
+         FEATURED (two wide banners)
+    ======================================= -->
+    @if (!isSearching && featuredMovies.length >= 2) {
       <section class="hero-row" aria-label="Featured movies">
 
-        @for (movie of movies.slice(0, 2); track movie.id; let i = $index) {
-
+        @for (movie of featuredMovies.slice(0, 2); track movie.id) {
           <article
             class="hero-card"
             (click)="openMovieDetails(movie.id)"
@@ -160,70 +143,259 @@
             role="button"
             [attr.aria-label]="'View details for ' + movie.title"
           >
-
             <img
               class="hero-bg"
-              [src]="movieService.getPosterUrl(movie.poster_path)"
+              [src]="movieService.getBackdropUrl(movie.backdrop_path) || movieService.getPosterUrl(movie.poster_path)"
               alt=""
               aria-hidden="true"
             />
 
             <div class="hero-content">
-              <span class="hero-badge">#{{ i + 1 }} Popular</span>
-
               <h2 class="hero-title">{{ movie.title }}</h2>
 
-              <div class="hero-meta">
-                @if (movie.vote_average > 0) {
-                  <span class="hero-rating">
-                    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                      <path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                    </svg>
-                    {{ movie.vote_average | number:'1.1-1' }}
-                  </span>
-                }
-                <span class="hero-year">
-                  {{ movie.release_date ? movie.release_date.substring(0, 4) : 'N/A' }}
-                </span>
-              </div>
-
               <span class="hero-cta">
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                  <path fill="currentColor" d="M8 5v14l11-7z"/>
-                </svg>
+                <span class="hero-play">
+                  <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                    <path fill="currentColor" d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
                 View details
               </span>
             </div>
-
-            <img
-              class="hero-poster"
-              [src]="movieService.getPosterUrl(movie.poster_path)"
-              [alt]="movie.title"
-            />
-
           </article>
-
         }
-
+      </section>
+    } @else if (!isSearching && loadingMovies) {
+      <section class="hero-row" aria-hidden="true">
+        <div class="hero-card hero-card--skeleton"></div>
+        <div class="hero-card hero-card--skeleton"></div>
       </section>
     }
 
-    <!-- Movies section -->
+    <!-- ======================================
+         GENRE CHIPS
+    ======================================= -->
+    <section class="genre-row" role="group" aria-label="Filter by genre">
+      @for (category of categories; track category.name) {
+        <button
+          type="button"
+          class="genre-chip"
+          [class.active]="selectedGenreId === category.id"
+          [attr.aria-pressed]="selectedGenreId === category.id"
+          (click)="selectCategory(category.id)"
+        >
+          <ion-icon [name]="category.icon" aria-hidden="true"></ion-icon>
+          <span>{{ category.name }}</span>
+        </button>
+      }
+    </section>
+
+    <!-- ======================================
+         MOVIES SECTION
+    ======================================= -->
     <section class="movies-section">
 
       <div class="section-header">
-        <h2>
-          {{ isSearching ? '🔎 Search Results' : '🔥 Popular Movies' }}
-        </h2>
+        <h2>{{ sectionTitle }}</h2>
 
-        @if (!loadingMovies && movies.length > 0) {
-          <span class="count-pill">{{ movies.length }} movies</span>
-        }
+        <div class="section-tools">
+
+          @if (!loadingMovies && filteredMovies.length > 0) {
+            <span class="count-pill">
+              {{ filteredMovies.length }} movies
+            </span>
+          }
+
+          <div class="tool-pill">
+
+            <!-- Sort (hidden while searching) -->
+            @if (!isSearching) {
+              <div class="sort-wrap">
+                <button
+                  type="button"
+                  class="tool-btn"
+                  [class.is-set]="sortKey !== 'popular'"
+                  [class.is-open]="sortOpen"
+                  (click)="toggleSort($event)"
+                  aria-label="Sort movies"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="sortOpen"
+                >
+                  <ion-icon name="swap-vertical-outline"></ion-icon>
+                </button>
+
+                @if (sortOpen) {
+                  <div class="sort-menu" role="menu" aria-label="Sort movies">
+                    @for (sort of sortOptions; track sort.id) {
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        class="sort-item"
+                        [class.active]="sortKey === sort.id"
+                        [attr.aria-checked]="sortKey === sort.id"
+                        (click)="chooseSort(sort.id)"
+                      >
+                        {{ sort.label }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- More filters: year, country, language, collection -->
+            <button
+              type="button"
+              class="tool-btn"
+              [class.is-set]="moreFiltersSet"
+              [class.is-open]="filtersOpen"
+              (click)="toggleFilters()"
+              aria-label="More filters"
+              [attr.aria-expanded]="filtersOpen"
+            >
+              <ion-icon name="options-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
       </div>
+
+      <!-- More filters panel -->
+      @if (filtersOpen) {
+        <div class="filters-panel" aria-label="More filters">
+
+          <div class="studio-tabs" role="tablist" aria-label="Filter type">
+            @for (tab of moreTabs; track tab.id) {
+              <button
+                type="button"
+                role="tab"
+                class="studio-tab"
+                [class.active]="activeTab === tab.id"
+                [class.has-value]="tabIsSet(tab.id)"
+                [attr.aria-selected]="activeTab === tab.id"
+                (click)="setTab(tab.id)"
+              >
+                <span class="tab-icon">
+                  <ion-icon [name]="tab.icon" aria-hidden="true"></ion-icon>
+                </span>
+
+                <span class="tab-text">
+                  <span class="tab-label">{{ tab.label }}</span>
+                  <span class="tab-value">{{ tabValue(tab.id) }}</span>
+                </span>
+              </button>
+            }
+          </div>
+
+          @if (activeTab) {
+            <div class="studio-rail" role="tabpanel" [class.is-disabled]="isTabLimited">
+
+              @if (isTabLimited) {
+                <p class="studio-hint">
+                  This filter works on browse results. Clear your search to use it.
+                </p>
+              }
+
+              @switch (activeTab) {
+
+                @case ('year') {
+                  @for (year of yearOptions; track year.id; let i = $index) {
+                    <button
+                      type="button"
+                      class="opt opt--year"
+                      [class.selected]="selectedYearId === year.id"
+                      [attr.aria-pressed]="selectedYearId === year.id"
+                      [style.animation-delay.ms]="i * 22"
+                      (click)="selectYear(year.id)"
+                    >
+                      {{ year.label }}
+                    </button>
+                  }
+                }
+
+                @case ('country') {
+                  @for (country of countries; track country.name; let i = $index) {
+                    <button
+                      type="button"
+                      class="opt"
+                      [class.selected]="selectedCountry === country.code"
+                      [attr.aria-pressed]="selectedCountry === country.code"
+                      [style.animation-delay.ms]="i * 22"
+                      (click)="selectCountry(country.code)"
+                    >
+                      <span class="opt-badge" aria-hidden="true">{{ country.badge }}</span>
+                      <span>{{ country.name }}</span>
+                    </button>
+                  }
+                }
+
+                @case ('language') {
+                  @for (language of languages; track language.name; let i = $index) {
+                    <button
+                      type="button"
+                      class="opt"
+                      [class.selected]="selectedLanguage === language.code"
+                      [attr.aria-pressed]="selectedLanguage === language.code"
+                      [style.animation-delay.ms]="i * 22"
+                      (click)="selectLanguage(language.code)"
+                    >
+                      <span class="opt-badge" aria-hidden="true">{{ language.badge }}</span>
+                      <span>{{ language.name }}</span>
+                    </button>
+                  }
+                }
+
+                @case ('collection') {
+                  @for (collection of collections; track collection.id; let i = $index) {
+                    <button
+                      type="button"
+                      class="opt-card"
+                      [class.selected]="selectedCollectionId === collection.id"
+                      [attr.aria-pressed]="selectedCollectionId === collection.id"
+                      [style.animation-delay.ms]="i * 30"
+                      (click)="selectCollection(collection.id)"
+                    >
+                      <span class="card-icon">
+                        <ion-icon [name]="collection.icon" aria-hidden="true"></ion-icon>
+                      </span>
+                      <span class="card-name">{{ collection.name }}</span>
+                      <span class="card-hint">{{ collection.hint }}</span>
+                    </button>
+                  }
+                }
+
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Active filters (genre is already shown by its chip) -->
+      @if (extraPills.length > 0) {
+        <div class="studio-pills" aria-label="Active filters">
+          <span class="pills-label">Showing</span>
+
+          @for (pill of extraPills; track pill.key) {
+            <button
+              type="button"
+              class="pill"
+              (click)="removeFilter(pill.key)"
+              [attr.aria-label]="'Remove filter ' + pill.label"
+            >
+              {{ pill.label }}
+              <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+            </button>
+          }
+
+          <button type="button" class="studio-reset" (click)="resetFilters()">
+            <ion-icon name="refresh-outline"></ion-icon>
+            Reset
+          </button>
+        </div>
+      }
 
       <!-- Loading -->
       @if (loadingMovies) {
-        <div class="movies-grid" role="status" aria-busy="true">
+        <div class="movies-grid" [class.is-rail]="!isSearching" role="status" aria-busy="true">
           <span class="sr-only">Loading movies...</span>
 
           @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track n) {
@@ -237,77 +409,103 @@
       }
 
       <!-- Movies loaded -->
-      @else if (movies.length > 0) {
+      @else if (filteredMovies.length > 0) {
 
-        <div class="movies-grid">
+        <div class="rail-wrap">
 
-          @for (movie of movies; track movie.id; let i = $index) {
-
-            <div
-              class="movie-card"
-              [style.animation-delay.ms]="(i % 12) * 35"
-              (click)="openMovieDetails(movie.id)"
-              (keydown.enter)="openMovieDetails(movie.id)"
-              tabindex="0"
-              role="button"
-              [attr.aria-label]="'View details for ' + movie.title"
+          <!-- Desktop arrows for the horizontal row -->
+          @if (!isSearching) {
+            <button
+              type="button"
+              class="rail-arrow rail-arrow--prev"
+              (click)="scrollRail(rail, -1)"
+              aria-label="Scroll left"
             >
+              <ion-icon name="chevron-back-outline"></ion-icon>
+            </button>
 
-              <div class="poster-wrap">
-                <img
-                  [src]="movieService.getPosterUrl(movie.poster_path)"
-                  [alt]="movie.title"
-                  class="movie-poster"
-                  loading="lazy"
-                />
-                <button
-                  type="button"
-                  class="favorite-button"
-                  [class.is-favorite]="isFavorite(movie.id)"
-                  [disabled]="isFavoriteUpdating(movie.id)"
-                  (click)="toggleFavorite(movie, $event)"
-                  [attr.aria-label]="isFavorite(movie.id)
-                    ? 'Remove ' + movie.title + ' from favorites'
-                    : 'Add ' + movie.title + ' to favorites'"
-                  [attr.aria-pressed]="isFavorite(movie.id)"
-                >
-                  <ion-icon
-                    [name]="isFavorite(movie.id) ? 'heart' : 'heart-outline'"
-                  ></ion-icon>
-                </button>
+            <button
+              type="button"
+              class="rail-arrow rail-arrow--next"
+              (click)="scrollRail(rail, 1)"
+              aria-label="Scroll right"
+            >
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </button>
+          }
 
-                @if (movie.vote_average > 0) {
-                  <span class="rating">
-                    <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                      <path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                    </svg>
-                    {{ movie.vote_average | number:'1.1-1' }}
-                  </span>
-                }
-              </div>
+          <div #rail class="movies-grid" [class.is-rail]="!isSearching">
 
-              <div class="movie-info">
+            @for (movie of filteredMovies; track movie.id; let i = $index) {
 
-                <h3>{{ movie.title }}</h3>
+              <div
+                class="movie-card"
+                [style.animation-delay.ms]="(i % 12) * 35"
+                (click)="openMovieDetails(movie.id)"
+                (keydown.enter)="openMovieDetails(movie.id)"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="'View details for ' + movie.title"
+              >
 
-                <div class="movie-meta">
-                  <span class="release-year">
-                    {{
-                      movie.release_date
-                        ? movie.release_date.substring(0, 4)
-                        : 'N/A'
-                    }}
-                  </span>
+                <div class="poster-wrap">
+
+                  <img
+                    [src]="movieService.getPosterUrl(movie.poster_path)"
+                    [alt]="movie.title"
+                    class="movie-poster"
+                    loading="lazy"
+                  />
+
+                  <!-- Favorite button -->
+                  <button
+                    type="button"
+                    class="favorite-button"
+                    [class.is-favorite]="isFavorite(movie.id)"
+                    [disabled]="isFavoriteUpdating(movie.id)"
+                    (click)="toggleFavorite(movie, $event)"
+                    [attr.aria-label]="isFavorite(movie.id)
+                      ? 'Remove ' + movie.title + ' from favorites'
+                      : 'Add ' + movie.title + ' to favorites'"
+                    [attr.aria-pressed]="isFavorite(movie.id)"
+                  >
+                    <ion-icon
+                      [name]="isFavorite(movie.id) ? 'heart' : 'heart-outline'"
+                    ></ion-icon>
+                  </button>
+
+                </div>
+
+                <div class="movie-info">
+                  <h3 [attr.title]="movie.title">{{ movie.title }}</h3>
+
+                  <div class="movie-meta">
+                    @if (movie.vote_average > 0) {
+                      <span class="meta-rating">
+                        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                          <path
+                            fill="currentColor"
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                          />
+                        </svg>
+                        {{ movie.vote_average | number:'1.1-1' }}
+                      </span>
+                    }
+
+                    <span class="release-year">
+                      {{
+                        movie.release_date
+                          ? movie.release_date.substring(0, 4)
+                          : 'N/A'
+                      }}
+                    </span>
+                  </div>
                 </div>
 
               </div>
-
-            </div>
-
-          }
-
+            }
+          </div>
         </div>
-
       }
 
       <!-- Empty state -->
@@ -317,13 +515,27 @@
             {{
               isSearching
                 ? 'No movies found 😕'
-                : 'Unable to load movies 😕'
+                : hasActiveFilters
+                  ? 'No movies match these filters 😕'
+                  : 'Unable to load movies 😕'
             }}
           </p>
 
           @if (isSearching) {
-            <button type="button" class="empty-action" (click)="clearSearch()">
+            <button
+              type="button"
+              class="empty-action"
+              (click)="clearSearch()"
+            >
               Clear search
+            </button>
+          } @else if (hasActiveFilters) {
+            <button
+              type="button"
+              class="empty-action"
+              (click)="resetFilters()"
+            >
+              Reset filters
             </button>
           }
         </div>
