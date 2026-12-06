@@ -1,0 +1,360 @@
+<ion-content
+  class="landing-content"
+  [class.is-light]="!themeService.isDarkMode"
+  [fullscreen]="true"
+  [scrollEvents]="true"
+  (ionScroll)="onScroll($any($event))">
+
+  <!-- ================= NAVIGATION ================= -->
+  <header slot="fixed" class="nav" [class.is-solid]="scrolled || menuOpen">
+    <div class="nav-inner">
+
+      <button type="button" class="brand" (click)="scrollTo('lp-top')" aria-label="CineMatch, back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="12" r="5"/>
+            <circle cx="15" cy="12" r="5"/>
+          </svg>
+        </span>
+        <span class="brand-name">Cine<span class="brand-accent">Match</span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Sections">
+        <button type="button" (click)="scrollTo('lp-explore')">Explore</button>
+        <button type="button" (click)="scrollTo('lp-genres')">Genres</button>
+        <button type="button" (click)="scrollTo('lp-about')">About</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="toggleTheme()"
+          [attr.aria-label]="themeService.isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+          <ion-icon [name]="themeService.isDarkMode ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+        </button>
+
+        @if (isLoggedIn) {
+          <button type="button" class="btn btn-primary btn-sm" (click)="goHome()">Open Home</button>
+        } @else {
+          <button type="button" class="nav-login" (click)="goLogin()">Login</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="getStarted()">Get Started</button>
+        }
+
+        <button
+          type="button"
+          class="icon-btn menu-btn"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen"
+          aria-label="Menu">
+          <ion-icon [name]="menuOpen ? 'close-outline' : 'menu-outline'"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    @if (menuOpen) {
+      <div class="nav-sheet">
+        <button type="button" (click)="scrollTo('lp-explore')">Explore</button>
+        <button type="button" (click)="scrollTo('lp-genres')">Genres</button>
+        <button type="button" (click)="scrollTo('lp-about')">About</button>
+        @if (!isLoggedIn) {
+          <button type="button" (click)="goLogin()">Login</button>
+        }
+      </div>
+    }
+  </header>
+
+
+  <main class="landing">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="lp-top">
+
+      <div class="hero-media" #heroMedia aria-hidden="true">
+        <img class="slide slide-base" [src]="wallpaper" alt="" />
+
+        @for (movie of heroSlides; track movie.id; let i = $index) {
+          <img
+            class="slide"
+            [class.is-active]="i === heroIndex"
+            [src]="backdrop(movie)"
+            alt="" />
+        }
+      </div>
+
+      <div class="hero-grade" aria-hidden="true"></div>
+      <div class="hero-grain" aria-hidden="true"></div>
+
+      <!-- Letterbox bars: they slide away when the page opens -->
+      <div class="bar bar-top" aria-hidden="true"></div>
+      <div class="bar bar-bottom" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <h1 class="hero-title">
+          <span class="line"><span>Your next favorite</span></span>
+          <span class="line"><span>movie starts here.</span></span>
+        </h1>
+
+        <p class="hero-lead">
+          Discover films, explore new worlds, and find movies that match your taste.
+        </p>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-ghost" (click)="scrollTo('lp-explore')">
+            Explore Movies
+          </button>
+
+          @if (isLoggedIn) {
+            <button type="button" class="btn btn-primary" (click)="goHome()">Open Home</button>
+          } @else {
+            <button type="button" class="btn btn-primary" (click)="getStarted()">Get Started</button>
+          }
+        </div>
+      </div>
+
+      @if (currentHero; as hero) {
+        <aside class="now-showing" aria-label="Now showing">
+          <button type="button" class="now-card" (click)="openMovie(hero)">
+            <span class="now-title">{{ hero.title }}</span>
+            <span class="now-meta">{{ metaOf(hero) }}</span>
+          </button>
+
+          <div class="ticks">
+            @for (movie of heroSlides; track movie.id; let i = $index) {
+              <button
+                type="button"
+                class="tick"
+                [class.is-active]="i === heroIndex"
+                (click)="showHero(i)"
+                [attr.aria-label]="'Show ' + movie.title"
+                [attr.aria-current]="i === heroIndex"></button>
+            }
+          </div>
+        </aside>
+      }
+    </section>
+
+
+    <!-- ================= FEATURED / EXPLORE ================= -->
+    <section class="section feature" id="lp-explore">
+      <div class="wrap">
+
+        <h2 class="section-title">Popular right now</h2>
+
+        @if (loadFailed) {
+          <div class="notice" role="alert">
+            <p>Movies are not loading right now. Check your connection and try again.</p>
+            <button type="button" class="btn btn-outline btn-sm" (click)="loadMovies()">Try again</button>
+          </div>
+        } @else if (loading) {
+          <div class="stage stage-empty" aria-busy="true"></div>
+        } @else if (featuredList.length > 0) {
+
+          <div class="stage">
+            @for (movie of featuredList; track movie.id; let i = $index) {
+              <article class="pane" [class.is-active]="i === featuredIndex" [attr.aria-hidden]="i !== featuredIndex">
+                <img class="pane-img" [src]="backdrop(movie)" alt="" />
+                <div class="pane-shade" aria-hidden="true"></div>
+
+                <div class="pane-copy">
+                  <p class="pane-meta">{{ metaOf(movie) }}</p>
+                  <h3>{{ movie.title }}</h3>
+                  <p class="pane-overview">{{ movie.overview }}</p>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [tabindex]="i === featuredIndex ? 0 : -1"
+                    (click)="openMovie(movie)">
+                    View details
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+
+          <div class="picker" role="group" aria-label="Choose a featured movie">
+            @for (movie of featuredList; track movie.id; let i = $index) {
+              <button
+                type="button"
+                class="pick"
+                [class.is-active]="i === featuredIndex"
+                (click)="selectFeatured(i)"
+                [attr.aria-label]="'Feature ' + movie.title"
+                [attr.aria-pressed]="i === featuredIndex">
+                <img [src]="poster(movie)" alt="" loading="lazy" />
+              </button>
+            }
+          </div>
+
+          @if (rowMovies.length > 0) {
+            <div class="row-block">
+              <div class="row-head">
+                <h3>More to watch</h3>
+
+                <div class="row-arrows">
+                  <button type="button" class="icon-btn" (click)="scrollRow(moviesRow, -1)" aria-label="Scroll left">
+                    <ion-icon name="chevron-back-outline"></ion-icon>
+                  </button>
+                  <button type="button" class="icon-btn" (click)="scrollRow(moviesRow, 1)" aria-label="Scroll right">
+                    <ion-icon name="chevron-forward-outline"></ion-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sprockets" aria-hidden="true"></div>
+
+              <div class="poster-row" #moviesRow>
+                @for (movie of rowMovies; track movie.id) {
+                  <button type="button" class="poster" (click)="openMovie(movie)">
+                    <img [src]="poster(movie)" [alt]="movie.title" loading="lazy" />
+                    <span class="poster-title">{{ movie.title }}</span>
+                    <span class="poster-year">{{ year(movie) }}</span>
+                  </button>
+                }
+              </div>
+
+              <div class="sprockets" aria-hidden="true"></div>
+            </div>
+          }
+        }
+
+      </div>
+    </section>
+
+
+    <!-- ================= GENRES ================= -->
+    <section class="section genres" id="lp-genres">
+      <div class="wrap">
+
+        <h2 class="section-title">Browse by genre</h2>
+
+        <div class="genre-grid">
+          @for (tile of genreTiles; track tile.id) {
+            <button
+              type="button"
+              class="genre-tile"
+              [class.is-selected]="tile.id === selectedGenreId"
+              [attr.aria-pressed]="tile.id === selectedGenreId"
+              (click)="selectGenre(tile.id)">
+
+              @if (tile.image) {
+                <img [src]="tile.image" alt="" loading="lazy" />
+              }
+
+              <span class="genre-shade" aria-hidden="true"></span>
+              <span class="genre-name">{{ tile.name }}</span>
+            </button>
+          }
+        </div>
+
+        @if (selectedGenre; as genre) {
+          <div class="row-block genre-results">
+            <div class="row-head">
+              <h3>{{ genre.name }}</h3>
+
+              <div class="row-arrows">
+                <button type="button" class="icon-btn" (click)="scrollRow(genreRow, -1)" aria-label="Scroll left">
+                  <ion-icon name="chevron-back-outline"></ion-icon>
+                </button>
+                <button type="button" class="icon-btn" (click)="scrollRow(genreRow, 1)" aria-label="Scroll right">
+                  <ion-icon name="chevron-forward-outline"></ion-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="sprockets" aria-hidden="true"></div>
+
+            <div class="poster-row" #genreRow>
+              @for (movie of selectedGenreMovies; track movie.id) {
+                <button type="button" class="poster" (click)="openMovie(movie)">
+                  <img [src]="poster(movie)" [alt]="movie.title" loading="lazy" />
+                  <span class="poster-title">{{ movie.title }}</span>
+                  <span class="poster-year">{{ year(movie) }}</span>
+                </button>
+              } @empty {
+                <p class="row-empty">Movies for this genre are still loading.</p>
+              }
+            </div>
+
+            <div class="sprockets" aria-hidden="true"></div>
+          </div>
+        }
+
+      </div>
+    </section>
+
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section about" id="lp-about">
+      <div class="wrap about-grid">
+
+        <div class="about-intro">
+          <h2 class="section-title">Spend less time deciding what to watch.</h2>
+          <p>
+            CineMatch uses current movie data from TMDB, so you can browse,
+            filter and save films in one place.
+          </p>
+        </div>
+
+        <ul class="about-list">
+          <li>
+            <span class="about-icon" aria-hidden="true"><ion-icon name="search-outline"></ion-icon></span>
+            <div>
+              <h3>Discover movies</h3>
+              <p>See what is popular right now, or search for a film by title.</p>
+            </div>
+          </li>
+
+          <li>
+            <span class="about-icon" aria-hidden="true"><ion-icon name="options-outline"></ion-icon></span>
+            <div>
+              <h3>Narrow it down to your taste</h3>
+              <p>Filter by genre, decade, country of origin and language.</p>
+            </div>
+          </li>
+
+          <li>
+            <span class="about-icon" aria-hidden="true"><ion-icon name="heart-outline"></ion-icon></span>
+            <div>
+              <h3>Save your favorites</h3>
+              <p>Keep the movies you love in one list that is always with you.</p>
+            </div>
+          </li>
+        </ul>
+
+      </div>
+    </section>
+
+
+    <!-- ================= FINAL CALL ================= -->
+    <section class="cta">
+      <img class="cta-bg" [src]="wallpaper" alt="" aria-hidden="true" />
+      <div class="cta-shade" aria-hidden="true"></div>
+
+      <div class="wrap cta-inner">
+        <h2>Ready to find your next favorite?</h2>
+
+        <div class="cta-actions">
+          @if (isLoggedIn) {
+            <button type="button" class="btn btn-primary" (click)="goHome()">Open Home</button>
+          } @else {
+            <button type="button" class="btn btn-primary" (click)="getStarted()">Get Started</button>
+            <button type="button" class="btn btn-ghost" (click)="goLogin()">Login</button>
+          }
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <span class="foot-brand">Cine<span class="brand-accent">Match</span></span>
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+      </div>
+    </footer>
+
+  </main>
+
+</ion-content>

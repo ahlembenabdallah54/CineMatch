@@ -2,9 +2,10 @@ import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    // Public entry point: the cinematic landing page
     path: '',
-    redirectTo: 'login',
     pathMatch: 'full',
+    loadComponent: () => import('./landing/landing.page').then((m) => m.LandingPage),
   },
   {
     path: 'login',
@@ -43,7 +44,8 @@ export const routes: Routes = [
         .then(m => m.MatchingPage)
   },
   {
+    // Unknown URLs go to the landing page
     path: '**',
-    redirectTo: 'login',
+    redirectTo: '',
   },
 ];
