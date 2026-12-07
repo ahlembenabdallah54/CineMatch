@@ -1,10 +1,17 @@
 # 🎬 CineMatch
 
-\<p align="center">   \<strong>Discover movies. Connect through cinema.\</strong>   \<br />   Find people who share your passion for movies. \</p>
+<div align="center">
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Angular-Frontend-DD0031?logo=angular&logoColor=white](https://img.shields.io/badge/Angular-Frontend-DD0031?logo=angular\&logoColor=white)" alt="Angular" />   \<img src="[https://img.shields.io/badge/Ionic-Framework-3880FF?logo=ionic&logoColor=white](https://img.shields.io/badge/Ionic-Framework-3880FF?logo=ionic\&logoColor=white)" alt="Ionic" />   \<img src="[https://img.shields.io/badge/Firebase-Backend-FFCA28?logo=firebase&logoColor=black](https://img.shields.io/badge/Firebase-Backend-FFCA28?logo=firebase\&logoColor=black)" alt="Firebase" />   \<img src="[https://img.shields.io/badge/TMDB-Movie%20API-01B4E4?logo=themoviedatabase&logoColor=white](https://img.shields.io/badge/TMDB-Movie%20API-01B4E4?logo=themoviedatabase\&logoColor=white)" alt="TMDB" />   \<img src="[https://img.shields.io/badge/Status-In%20Development-orange](https://img.shields.io/badge/Status-In%20Development-orange)" alt="Project status" /> \</p>
+**Discover movies. Connect through cinema.**
 
----
+Find people who share your passion for movies.
+
+<img src="https://img.shields.io/badge/Angular-Frontend-DD0031?logo=angular&logoColor=white" alt="Angular" />
+<img src="https://img.shields.io/badge/Ionic-Framework-3880FF?logo=ionic&logoColor=white" alt="Ionic" />
+<img src="https://img.shields.io/badge/Firebase-Backend-FFCA28?logo=firebase&logoColor=black" alt="Firebase" />
+<img src="https://img.shields.io/badge/TMDB-Movie%20API-01B4E4?logo=themoviedatabase&logoColor=white" alt="TMDB" />
+
+</div>
 
 ## 🍿 About CineMatch
 
@@ -16,48 +23,54 @@ The application uses a compatibility algorithm to calculate how closely two user
 
 ## ✨ Key Features
 
-| Feature                | Description                                                   |
-| ---------------------- | ------------------------------------------------------------- |
-| 🔐 Authentication      | Secure registration and login                                 |
-| 🎥 Movie Discovery     | Explore movies and view movie details                         |
-| ❤️ Favorites           | Create and manage a personal movie collection                 |
-| 👤 User Profiles       | Manage personal information and profile photos                |
-| 💜 Smart Matching      | Discover users with similar movie preferences                 |
+| Feature | Description |
+|---|---|
+| 🔐 Authentication | Secure registration and login |
+| 🎥 Movie Discovery | Explore movies and view movie details |
+| ❤️ Favorites | Create and manage a personal movie collection |
+| 👤 User Profiles | Manage personal information and profile photos |
+| 💜 Smart Matching | Discover users with similar movie preferences |
 | 📊 Compatibility Score | Calculate similarity based on multiple movie-related criteria |
-| 🛡️ Admin Management   | Manage users and deactivate accounts                          |
-| 🎬 Landing Page        | Cinematic introduction to the application                     |
+| 🛡️ Admin Management | Manage users and deactivate accounts |
+| 🎬 Landing Page | Cinematic introduction to the application |
 
 ## 📸 Application Preview
 
-\<!-- Add your screenshots to a folder named screenshots/ -->
-
 ### Landing Page
 
-\<p align="center">   \<img src="screenshots/landing-page.png" alt="CineMatch Landing Page" width="85%" /> \</p>
+<div align="center">
+  <img src="src/screenshots/landing-page.png" alt="CineMatch Landing Page" width="85%" />
+</div>
 
 ### Home Page
 
-\<p align="center">   \<img src="screenshots/home.png" alt="CineMatch Home Page" width="85%" /> \</p>
+<div align="center">
+  <img src="src/screenshots/home.png" alt="CineMatch Home Page" width="85%" />
+</div>
 
-### login Page
+### Login Page
 
-\<p align="center">   \<img src="screenshots/login.png" alt="CineMatch Matching Page" width="85%" /> \</p>
+<div align="center">
+  <img src="src/screenshots/loginpage.png" alt="CineMatch Login Page" width="85%" />
+</div>
 
 ### User Profile
 
-\<p align="center">   \<img src="screenshots/profile.png" alt="CineMatch User Profile" width="85%" /> \</p>
+<div align="center">
+  <img src="src/screenshots/profile.png" alt="CineMatch User Profile" width="85%" />
+</div>
 
 ## 🧠 Matching Algorithm
 
 CineMatch evaluates compatibility between users using four criteria:
 
-| Criterion       |   Weight |
-| --------------- | -------: |
-| Favorite Movies |      40% |
-| Movie Genres    |      25% |
-| Actors          |      20% |
-| Release Years   |      15% |
-| **Total**       | **100%** |
+| Criterion | Weight |
+|---|---:|
+| Favorite Movies | 40% |
+| Movie Genres | 25% |
+| Actors | 20% |
+| Release Years | 15% |
+| **Total** | **100%** |
 
 A user is displayed as a potential match when the compatibility score is **greater than 75%**.
 
@@ -104,9 +117,9 @@ npm install
 
 ### 4. Configure Firebase and TMDB
 
-Configure your Firebase project and TMDB API credentials using the configuration expected by the application.
+Configure your Firebase project and TMDB API credentials in the environment files used by the application (`src/environments/`).
 
-**Important:** Never commit private API keys, passwords, or Firebase service-account credentials to a public repository.
+> **Important:** Never commit private API keys, passwords, or Firebase service-account credentials to a public repository.
 
 ### 5. Run the application
 
@@ -122,25 +135,33 @@ The application will be available at the local development address displayed in 
 CineMatch/
 ├── src/
 │   ├── app/
-│   │   ├── landing/
+│   │   ├── admin/
 │   │   ├── home/
-│   │   ├── profile/
-│   │   ├── matching/
-│   │   ├── services/
+│   │   ├── landing/
+│   │   ├── login/
+│   │   ├── register/
+│   │   ├── pages/
+│   │   │   ├── favorites/
+│   │   │   ├── matching/
+│   │   │   ├── movie-details/
+│   │   │   └── profile/
 │   │   ├── models/
+│   │   ├── services/
 │   │   └── app.routes.ts
 │   ├── assets/
+│   ├── environments/
+│   ├── theme/
 │   └── index.html
 ├── screenshots/
 ├── package.json
 └── README.md
 ```
 
-*The structure above is a simplified overview; adjust it to match the actual project folders.*
-
 ## 👩‍💻 Contributors
 
-\<table>   \<tr>     \<td align="center">       \<strong>Ahlem Ben Abdallah\</strong>     \</td>     \<td align="center">       \<strong>Islem Labidi\</strong>     \</td>   \</tr> \</table>
+| | |
+|:---:|:---:|
+| **Ahlem Ben Abdallah** | **Islem Labidi** |
 
 ## 🎓 Academic Project
 
@@ -148,8 +169,10 @@ CineMatch is an academic development project built to explore modern web technol
 
 ---
 
-\<p align="center">
-&#x20; \<strong>Made with ❤️ and a passion for cinema.\</strong>
-&#x20; \<br />
-&#x20; \<em>Discover your next movie. Find your CineMatch! 🍿\</em>
-\</p>
+<div align="center">
+
+**Made with ❤️ and a passion for cinema.**
+
+*Discover your next movie. Find your CineMatch! 🍿*
+
+</div>
