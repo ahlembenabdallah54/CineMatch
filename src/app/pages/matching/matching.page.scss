@@ -960,3 +960,15 @@
     transition: none;
   }
 }
+
+// ─────────────────────────────────────────────────────────────
+// Clickable match cards
+// ─────────────────────────────────────────────────────────────
+.match-card {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid rgba(var(--tier-rgb), 0.8);
+    outline-offset: 4px;
+  }
+}

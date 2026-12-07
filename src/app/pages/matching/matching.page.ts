@@ -103,6 +103,11 @@ export class MatchingPage {
     }
   }
 
+  // Open the public profile of a match.
+  openProfile(match: MatchResult): void {
+    this.router.navigate(['/member', match.uid]);
+  }
+
   // The service already returns matchScore on a 0-100 scale.
   getScore(match: MatchResult): number {
     const raw = Number(match.matchScore);

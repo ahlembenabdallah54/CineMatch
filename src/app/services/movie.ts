@@ -44,6 +44,10 @@ export interface MovieCredits {
   cast: MovieCastMember[];
 }
 
+export interface GenreListResponse {
+  genres: Genre[];
+}
+
 // Combined filters used by the Discover studio on the Home page
 export interface DiscoverFilters {
   genreId?: number | null;
@@ -180,6 +184,17 @@ export class MovieService {
 
     return this.http.get<MovieCredits>(
       `${this.baseUrl}/movie/${movieId}/credits`,
+      { params }
+    );
+  }
+
+  // Get the TMDB movie genre list (id to name)
+  getGenres(): Observable<GenreListResponse> {
+    const params = new HttpParams()
+      .set('api_key', this.apiKey);
+
+    return this.http.get<GenreListResponse>(
+      `${this.baseUrl}/genre/movie/list`,
       { params }
     );
   }

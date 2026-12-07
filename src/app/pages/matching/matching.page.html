@@ -209,6 +209,12 @@
           [ngClass]="'tier--' + getTier(getScore(match)).key"
           [style.--i]="i"
           [style.--score]="getScore(match)"
+          role="link"
+          tabindex="0"
+          [attr.aria-label]="'View ' + (match.displayName || 'CineMatch user') + ' profile'"
+          (click)="openProfile(match)"
+          (keydown.enter)="openProfile(match)"
+          (keydown.space)="openProfile(match); $event.preventDefault()"
         >
           <div class="avatar-ring">
             <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">

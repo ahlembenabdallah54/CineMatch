@@ -111,6 +111,8 @@ export class MatchingService {
       if (score > this.MATCH_THRESHOLD) {
         matches.push({
           ...otherProfile,
+          // The document ID is the user's UID. Used to open their profile.
+          uid: document.id,
           matchScore: score
         });
       }
@@ -120,6 +122,36 @@ export class MatchingService {
     matches.sort((a, b) => b.matchScore - a.matchScore);
 
     return matches;
+  }
+
+  // Read one public matching profile.
+  async getMatchProfile(uid: string): Promise<MatchProfile | null> {
+
+    const profileRef = runInInjectionContext(
+      this.injector,
+      () => doc(this.firestore, 'matchProfiles', uid)
+    );
+
+    const snapshot = await runInInjectionContext(
+      this.injector,
+      () => getDoc(profileRef)
+    );
+
+    return snapshot.exists()
+      ? { ...(snapshot.data() as MatchProfile), uid: snapshot.id }
+      : null;
+  }
+
+  // Read the signed-in user's own matching profile.
+  async getCurrentMatchProfile(): Promise<MatchProfile | null> {
+
+    const user = await this.authService.getCurrentUserProfile();
+
+    if (!user || typeof user['uid'] !== 'string') {
+      return null;
+    }
+
+    return this.getMatchProfile(user['uid']);
   }
 
   // Calculate the final matching score (0-100).
