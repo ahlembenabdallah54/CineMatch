@@ -74,7 +74,6 @@ export class LandingPage implements OnInit, OnDestroy {
 
   // ---- Routes used by this page (change here if your paths differ) ----
   private readonly loginRoute = '/login';
-  private readonly registerRoute = '/register';
   private readonly homeRoute = '/home';
 
   // ---- Page state ----
@@ -420,18 +419,33 @@ export class LandingPage implements OnInit, OnDestroy {
     this.themeService.toggleTheme();
   }
 
+  // Movie details are for signed-in users; visitors are sent to Login first
   openMovie(movie: Movie): void {
+    if (!this.isLoggedIn) {
+      this.goLogin();
+      return;
+    }
+
     this.router.navigate(['/movie-details', movie.id]);
   }
 
+  // Get Started leads to authentication (Login, with its link to Register)
   getStarted(): void {
-    this.menuOpen = false;
-    this.router.navigateByUrl(this.registerRoute);
+    this.goLogin();
   }
 
   goLogin(): void {
     this.menuOpen = false;
     this.router.navigateByUrl(this.loginRoute);
+  }
+
+  // "Explore Movies": visitors go to Login, signed-in users go straight to Home
+  exploreMovies(): void {
+    if (this.isLoggedIn) {
+      this.goHome();
+    } else {
+      this.goLogin();
+    }
   }
 
   goHome(): void {
