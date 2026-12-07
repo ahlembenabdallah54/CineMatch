@@ -60,6 +60,12 @@ The application uses a compatibility algorithm to calculate how closely two user
   <img src="src/screenshots/profile.png" alt="CineMatch User Profile" width="85%" />
 </div>
 
+### Matching Page
+
+<div align="center">
+  <img src="src/screenshots/match.png" alt="CineMatch Matching Page" width="85%" />
+</div>
+
 ## 🧠 Matching Algorithm
 
 CineMatch evaluates compatibility between users using four criteria:
