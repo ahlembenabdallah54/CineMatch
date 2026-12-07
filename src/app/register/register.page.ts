@@ -414,6 +414,61 @@ export class RegisterPage implements OnInit, OnDestroy {
     return `data:${mimeType};base64,${thumbnail}`;
   }
 
+  // COMPRESS PROFILE PHOTO BEFORE SAVING IT IN FIRESTORE
+  private async compressImage(
+    imageData: string,
+    maxDimension: number = 300,
+    maxBytes: number = 700 * 1024
+  ): Promise<string> {
+
+    if (!imageData) {
+      throw new Error('Please select a valid profile photo.');
+    }
+
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+
+      image.onload = () => {
+        let width = image.naturalWidth;
+        let height = image.naturalHeight;
+
+        const scale = Math.min(1, maxDimension / Math.max(width, height));
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+
+        const context = canvas.getContext('2d');
+        if (!context) {
+          reject(new Error('Unable to compress the profile photo.'));
+          return;
+        }
+
+        context.drawImage(image, 0, 0, width, height);
+
+        // Try progressively lower JPEG quality until safely under the limit.
+        const qualities = [0.75, 0.65, 0.55, 0.45, 0.35];
+        for (const quality of qualities) {
+          const compressed = canvas.toDataURL('image/jpeg', quality);
+          const base64 = compressed.split(',')[1] || '';
+          const approximateBytes = Math.floor(base64.length * 3 / 4);
+
+          if (approximateBytes <= maxBytes) {
+            resolve(compressed);
+            return;
+          }
+        }
+
+        reject(new Error('This photo is still too large. Please choose another photo.'));
+      };
+
+      image.onerror = () => reject(new Error('Unable to read the selected profile photo.'));
+      image.src = imageData;
+    });
+  }
+
   // CLEAR EMAIL ERROR WHEN EMAIL CHANGES
   clearEmailError(): void {
     if (this.emailAlreadyExists || this.errorMessage) {
@@ -448,13 +503,19 @@ export class RegisterPage implements OnInit, OnDestroy {
 
     try {
 
+      // Compress before creating the Auth/Firestore account.
+      const optimizedPhoto = await this.compressImage(this.photoDataUrl);
+      this.photoDataUrl = optimizedPhoto;
+      this.photoPreviewUrl = optimizedPhoto;
+      this.refresh();
+
       await this.authService.register(
         form.firstName!,
         form.lastName!,
         Number(form.age),
         form.email!,
         form.password!,
-        this.photoDataUrl
+        optimizedPhoto
       );
 
       await this.router.navigateByUrl('/home');

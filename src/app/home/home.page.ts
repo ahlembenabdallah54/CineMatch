@@ -644,7 +644,6 @@ export class HomePage implements OnInit, OnDestroy {
   // ==========================================
 
   ngOnInit(): void {
-    this.loadUserProfile();
     this.loadPopularMovies();
     this.loadFavorites();
 
@@ -706,6 +705,15 @@ export class HomePage implements OnInit, OnDestroy {
 
       this.cdr.detectChanges();
     });
+  }
+
+  // Refresh the signed-in user's navbar details whenever Home becomes active.
+  // Ionic may keep this page cached when navigating to another page.
+  ionViewWillEnter(): void {
+    this.userName = '';
+    this.userPhoto = '';
+    this.userRole = 'user';
+    this.loadUserProfile();
   }
 
   ngOnDestroy(): void {
