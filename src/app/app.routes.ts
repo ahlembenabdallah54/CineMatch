@@ -44,6 +44,12 @@ export const routes: Routes = [
         .then(m => m.MatchingPage)
   },
   {
+    path: 'member/:uid',
+    loadComponent: () =>
+      import('./pages/member-profile/member-profile.page')
+        .then(m => m.MemberProfilePage)
+  },
+  {
     // Unknown URLs go to the landing page
     path: '**',
     redirectTo: '',

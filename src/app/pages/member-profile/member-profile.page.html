@@ -1,0 +1,190 @@
+<ion-header class="member-header" [translucent]="false">
+  <ion-toolbar>
+    <nav class="topbar" aria-label="Profile navigation">
+      <ion-button
+        class="glass-btn"
+        fill="clear"
+        (click)="goBack()"
+        aria-label="Back to matches"
+      >
+        <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+        <span class="btn-label">Back to Matches</span>
+      </ion-button>
+
+      <span class="topbar-title">Movie profile</span>
+
+      <ion-button
+        class="glass-btn glass-btn--round"
+        fill="clear"
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        <ion-icon
+          [name]="isDark ? 'sunny-outline' : 'moon-outline'"
+          slot="icon-only"
+        ></ion-icon>
+      </ion-button>
+    </nav>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="member-content">
+  <main class="member-page">
+
+    <!-- Loading -->
+    <div class="state" *ngIf="state === 'loading'" role="status" aria-live="polite">
+      <ion-spinner name="crescent"></ion-spinner>
+      <h3>Loading profile...</h3>
+    </div>
+
+    <!-- Error -->
+    <div class="state" *ngIf="state === 'error'" role="alert">
+      <div class="state-icon">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+      </div>
+      <h3>This profile didn't load</h3>
+      <p>{{ errorMessage }}</p>
+      <ion-button class="cta-btn" (click)="retry()">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Try again
+      </ion-button>
+    </div>
+
+    <!-- Not found -->
+    <div class="state" *ngIf="state === 'notFound'">
+      <div class="state-icon">
+        <ion-icon name="search-outline"></ion-icon>
+      </div>
+      <h3>Profile not found</h3>
+      <p>This member doesn't have a movie profile yet, or it no longer exists.</p>
+      <ion-button class="cta-btn" (click)="goBack()">
+        <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+        Back to matches
+      </ion-button>
+    </div>
+
+    <!-- Profile -->
+    <ng-container *ngIf="state === 'ready' && profile">
+
+      <section class="identity" aria-labelledby="member-name">
+        <div class="avatar-ring" [class.avatar-ring--plain]="score === null">
+          <svg
+            *ngIf="score !== null"
+            class="ring"
+            viewBox="0 0 120 120"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="memberRingGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="60" cy="60" r="54" pathLength="100"></circle>
+            <circle
+              class="ring-value"
+              cx="60" cy="60" r="54"
+              pathLength="100"
+              transform="rotate(-90 60 60)"
+              [attr.stroke-dasharray]="score + ' 100'"
+            ></circle>
+          </svg>
+
+          <div class="avatar">
+            <img
+              *ngIf="profile.photoDataUrl"
+              [src]="profile.photoDataUrl"
+              [alt]="profile.displayName || 'CineMatch user'"
+            />
+            <div class="avatar-initials" *ngIf="!profile.photoDataUrl">
+              {{ getInitials(profile.displayName) }}
+            </div>
+          </div>
+        </div>
+
+        <div class="identity-copy">
+          <h1 id="member-name">{{ profile.displayName || 'CineMatch User' }}</h1>
+
+          <p class="score-line" *ngIf="score !== null">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <strong>{{ score }}%</strong> compatible with you
+          </p>
+
+          <p class="score-line score-line--muted" *ngIf="isOwnProfile">
+            This is how other members see your profile.
+          </p>
+
+          <p class="score-line score-line--muted" *ngIf="!isOwnProfile && score === null">
+            Add favorite movies to your own profile to see how well you match.
+          </p>
+        </div>
+      </section>
+
+      <!-- Why you match -->
+      <section class="panel" *ngIf="score !== null" aria-labelledby="why-title">
+        <h2 id="why-title">Why you match</h2>
+        <p class="panel-text">{{ matchReason }}</p>
+      </section>
+
+      <!-- Shared interests -->
+      <section
+        class="panel"
+        *ngIf="score !== null && (sharedGenres.length > 0 || sharedMovieCount > 0)"
+        aria-labelledby="shared-title"
+      >
+        <h2 id="shared-title">What you share</h2>
+
+        <div class="chip-row" *ngIf="sharedGenres.length > 0" aria-label="Shared genres">
+          <span class="chip chip--shared" *ngFor="let genre of sharedGenres">{{ genre }}</span>
+        </div>
+
+        <p class="panel-text" *ngIf="sharedMovieCount > 0">
+          Movies marked "In common" below are on both of your favorites lists.
+        </p>
+      </section>
+
+      <!-- Genres -->
+      <section class="panel" aria-labelledby="genres-title">
+        <h2 id="genres-title">Favorite genres</h2>
+
+        <div class="chip-row" *ngIf="genres.length > 0">
+          <span
+            class="chip"
+            *ngFor="let genre of genres"
+            [class.chip--shared]="sharedGenres.includes(genre)"
+          >{{ genre }}</span>
+        </div>
+
+        <p class="panel-empty" *ngIf="genres.length === 0">
+          No favorite genres yet.
+        </p>
+      </section>
+
+      <!-- Movies -->
+      <section class="panel" aria-labelledby="movies-title">
+        <h2 id="movies-title">Favorite movies</h2>
+
+        <ul class="movie-grid" *ngIf="movies.length > 0">
+          <li class="movie" *ngFor="let movie of movies; trackBy: trackByMovieId">
+            <div class="movie-poster">
+              <img [src]="movie.posterUrl" [alt]="movie.title + ' poster'" loading="lazy" />
+              <span class="movie-badge" *ngIf="movie.shared">In common</span>
+            </div>
+            <span class="movie-title">{{ movie.title }}</span>
+            <span class="movie-year" *ngIf="movie.year">{{ movie.year }}</span>
+          </li>
+        </ul>
+
+        <p class="panel-text" *ngIf="hasMoreMovies">
+          Showing the first {{ movies.length }} favorites.
+        </p>
+
+        <p class="panel-empty" *ngIf="movies.length === 0">
+          No favorite movies yet.
+        </p>
+      </section>
+
+    </ng-container>
+
+  </main>
+</ion-content>
