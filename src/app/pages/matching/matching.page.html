@@ -1,4 +1,3 @@
-
 <ion-header class="matching-header" [translucent]="false">
   <ion-toolbar>
     <nav class="navbar" aria-label="Matching navigation">
@@ -22,7 +21,10 @@
         <span class="brand-name">Cine<span class="brand-name-accent">Match</span></span>
       </div>
 
-      <div class="navbar-title">Discover Matches</div>
+      <div class="navbar-title">
+        <span class="navbar-title-dot" aria-hidden="true"></span>
+        Movie Community
+      </div>
 
       <div class="header-actions">
         <ion-button
@@ -32,7 +34,7 @@
           aria-label="Back to home"
         >
           <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
-          <span class="btn-label">Back</span>
+          <span class="btn-label">Back to Home</span>
         </ion-button>
         <ion-button
           class="glass-btn glass-btn--round"
@@ -52,129 +54,201 @@
 
 <ion-content [fullscreen]="true" class="matching-content">
 
-  <main class="matching-container">
+  <main class="matching-page">
 
-    <!-- Page heading -->
-    <div class="matching-heading">
-      <div class="heading-icon">
-        <ion-icon name="people"></ion-icon>
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">YOUR NEXT MOVIE BUDDY</p>
+        <h1 id="hero-title">Find your movie people.</h1>
+        <p class="hero-subtitle">
+          Great movies are even better when you find someone who loves them too.
+        </p>
       </div>
 
-      <h1>Discover Your Matches</h1>
+      <!-- Decorative only -->
+      <div class="hero-visual" aria-hidden="true">
+        <span class="orb orb--violet"></span>
+        <span class="orb orb--pink"></span>
 
-      <p>
-        Find people who share your passion for movies.
-      </p>
-    </div>
+        <div class="poster poster--left">
+          <ion-icon name="ticket-outline"></ion-icon>
+          <span class="poster-line"></span>
+        </div>
 
-    <!-- Results count -->
-    <div class="results-header">
-      <h2>Your Movie Matches</h2>
+        <div class="poster poster--right">
+          <ion-icon name="play"></ion-icon>
+          <span class="poster-line"></span>
+        </div>
 
-      <span class="match-count" *ngIf="!loading">
-        {{ matches.length }} matches
-      </span>
-    </div>
+        <div class="poster poster--center">
+          <span class="poster-stars">
+            <ion-icon name="star"></ion-icon>
+            <ion-icon name="star"></ion-icon>
+            <ion-icon name="star"></ion-icon>
+          </span>
+          <ion-icon name="film-outline"></ion-icon>
+          <span class="poster-line"></span>
+          <span class="poster-line poster-line--short"></span>
+        </div>
+      </div>
+    </section>
 
-    <!-- Loading -->
-    <div class="state-container" *ngIf="loading">
-      <ion-spinner name="crescent"></ion-spinner>
-      <p>Finding people with similar movie preferences...</p>
-    </div>
+    <!-- Matches -->
+    <section class="results" aria-labelledby="matches-title">
 
-    <!-- Error -->
-    <div class="state-container error-state" *ngIf="!loading && errorMessage">
-      <ion-icon name="alert-circle-outline"></ion-icon>
+      <div class="results-header">
+        <div class="results-heading">
+          <h2 id="matches-title">Your Movie Matches</h2>
+          <p>People whose movie preferences are close to yours.</p>
+        </div>
 
-      <p>{{ errorMessage }}</p>
+        <div class="results-actions">
+          <span class="match-count" *ngIf="!loading && !errorMessage">
+            <ion-icon name="people-outline"></ion-icon>
+            {{ matches.length }} {{ matches.length === 1 ? 'match' : 'matches' }}
+          </span>
 
-      <ion-button (click)="retry()">
-        Try Again
-      </ion-button>
-    </div>
-
-    <!-- No matches -->
-    <div
-      class="state-container empty-state"
-      *ngIf="!loading && !errorMessage && matches.length === 0"
-    >
-      <ion-icon name="people-outline"></ion-icon>
-
-      <h3>No matches yet</h3>
-
-      <p>
-        We couldn't find users with more than 75% similarity.
-        Add more favorite movies to improve your chances.
-      </p>
-    </div>
-
-    <!-- Matching users -->
-    <div
-      class="matches-grid"
-      *ngIf="!loading && !errorMessage && matches.length > 0"
-    >
-
-      <div
-        class="match-card"
-        *ngFor="let match of matches"
-      >
-
-        <!-- User photo -->
-        <div class="profile-photo">
-
-          <img
-            *ngIf="match.photoDataUrl"
-            [src]="match.photoDataUrl"
-            [alt]="match.displayName"
-          />
-
-          <div
-            class="profile-initials"
-            *ngIf="!match.photoDataUrl"
+          <ion-button
+            class="glass-btn"
+            fill="clear"
+            *ngIf="matches.length > 0 || loading"
+            [disabled]="loading"
+            (click)="loadMatches()"
+            aria-label="Refresh matches"
           >
-            {{ getInitials(match.displayName) }}
+            <ion-icon
+              name="refresh-outline"
+              slot="start"
+              [class.spinning]="loading"
+            ></ion-icon>
+            <span class="btn-label">{{ loading ? 'Refreshing' : 'Refresh' }}</span>
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="state state--loading" *ngIf="loading" role="status" aria-live="polite">
+        <div class="loader" aria-hidden="true">
+          <span class="loader-pulse"></span>
+          <span class="loader-pulse loader-pulse--late"></span>
+          <div class="loader-core">
+            <ion-spinner name="crescent"></ion-spinner>
+          </div>
+        </div>
+        <h3>Finding your people...</h3>
+        <p>We're comparing movie preferences to find members whose taste is close to yours.</p>
+      </div>
+
+      <!-- Error -->
+      <div class="state state--error" *ngIf="!loading && errorMessage" role="alert">
+        <div class="state-icon">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+        </div>
+        <h3>Your matches didn't load</h3>
+        <p>{{ errorMessage }}</p>
+        <ion-button class="cta-btn" (click)="retry()">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Try again
+        </ion-button>
+      </div>
+
+      <!-- Empty -->
+      <div
+        class="state state--empty"
+        *ngIf="!loading && !errorMessage && matches.length === 0"
+      >
+        <svg class="empty-art" viewBox="0 0 260 150" aria-hidden="true">
+          <!-- film strip -->
+          <rect x="8" y="104" width="244" height="30" rx="8" fill="currentColor" opacity="0.1" />
+          <line
+            x1="22" y1="111" x2="238" y2="111"
+            stroke="currentColor" stroke-width="4" stroke-linecap="round"
+            stroke-dasharray="1 13" opacity="0.35"
+          />
+          <line
+            x1="22" y1="127" x2="238" y2="127"
+            stroke="currentColor" stroke-width="4" stroke-linecap="round"
+            stroke-dasharray="1 13" opacity="0.35"
+          />
+          <!-- people waiting on either side -->
+          <g fill="#6366f1" opacity="0.5">
+            <circle cx="62" cy="62" r="17" />
+            <path d="M30 118 a32 32 0 0 1 64 0 z" />
+            <circle cx="198" cy="62" r="17" />
+            <path d="M166 118 a32 32 0 0 1 64 0 z" />
+          </g>
+          <!-- you, in the middle -->
+          <circle cx="130" cy="50" r="22" fill="#8b5cf6" />
+          <path d="M86 118 a44 44 0 0 1 88 0 z" fill="#8b5cf6" />
+          <path d="M124 41 L124 59 L140 50 Z" fill="#fff" />
+          <!-- sparkles -->
+          <path d="M214 22 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#ec4899" />
+          <path d="M44 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#ec4899" opacity="0.8" />
+        </svg>
+
+        <h3>Your movie crew is out there.</h3>
+        <p>
+          No one is a close enough match right now. Add more favorite movies to
+          your profile, then refresh to look again.
+        </p>
+        <ion-button class="cta-btn" (click)="loadMatches()">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Refresh matches
+        </ion-button>
+      </div>
+
+      <!-- Matching users -->
+      <div
+        class="matches-grid"
+        *ngIf="!loading && !errorMessage && matches.length > 0"
+      >
+        <article
+          class="match-card"
+          *ngFor="let match of matches; let i = index"
+          [ngClass]="'tier--' + getTier(getScore(match)).key"
+          [style.--i]="i"
+          [style.--score]="getScore(match)"
+        >
+          <div class="avatar-ring">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="54" pathLength="100"></circle>
+              <circle
+                class="ring-value"
+                cx="60" cy="60" r="54"
+                pathLength="100"
+                transform="rotate(-90 60 60)"
+              ></circle>
+            </svg>
+
+            <div class="avatar">
+              <img
+                *ngIf="match.photoDataUrl"
+                [src]="match.photoDataUrl"
+                [alt]="match.displayName || 'CineMatch user'"
+              />
+              <div class="avatar-initials" *ngIf="!match.photoDataUrl">
+                {{ getInitials(match.displayName) }}
+              </div>
+            </div>
+
+            <span class="reel-badge" aria-hidden="true">
+              <ion-icon name="film-outline"></ion-icon>
+            </span>
+
+            <span class="score-pill">{{ getScore(match) }}% compatible</span>
           </div>
 
-        </div>
+          <h3 class="match-name">{{ match.displayName || 'CineMatch User' }}</h3>
 
-        <!-- User information -->
-        <div class="match-information">
-
-          <h3>{{ match.displayName || 'CineMatch User' }}</h3>
-
-          <p class="match-description">
-            Shares your movie preferences
-          </p>
-
-        </div>
-
-        <!-- Similarity score -->
-        <div class="match-score">
-
-          <span class="score-value">
-            {{ match.matchScore }}%
+          <span class="tier-chip">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            {{ getTier(getScore(match)).label }}
           </span>
-
-          <span class="score-label">
-            Compatibility
-          </span>
-
-        </div>
-
+        </article>
       </div>
 
-    </div>
-
-    <!-- Refresh button -->
-    <div
-      class="refresh-container"
-      *ngIf="!loading && !errorMessage"
-    >
-      <ion-button fill="outline" (click)="retry()">
-        <ion-icon name="refresh-outline" slot="start"></ion-icon>
-        Refresh Matches
-      </ion-button>
-    </div>
+    </section>
 
   </main>
 

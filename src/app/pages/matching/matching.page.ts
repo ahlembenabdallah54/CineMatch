@@ -1,4 +1,3 @@
-
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -21,7 +20,12 @@ import {
   refreshOutline,
   arrowBackOutline,
   moonOutline,
-  sunnyOutline
+  sunnyOutline,
+  sparklesOutline,
+  ticketOutline,
+  filmOutline,
+  play,
+  star
 } from 'ionicons/icons';
 
 import {
@@ -29,6 +33,11 @@ import {
   MatchResult
 } from '../../services/matching.service';
 import { ThemeService } from '../../services/theme.service';
+
+export interface MatchTier {
+  key: 'perfect' | 'great' | 'good';
+  label: string;
+}
 
 @Component({
   selector: 'app-matching',
@@ -64,7 +73,12 @@ export class MatchingPage {
       refreshOutline,
       arrowBackOutline,
       moonOutline,
-      sunnyOutline
+      sunnyOutline,
+      sparklesOutline,
+      ticketOutline,
+      filmOutline,
+      play,
+      star
     });
   }
 
@@ -75,36 +89,40 @@ export class MatchingPage {
 
   // Retrieve matching users.
   async loadMatches(): Promise<void> {
-
-    console.log('PAGE 1: Loading matches...');
-
     this.loading = true;
     this.errorMessage = '';
 
     try {
-
-      const results = await this.matchingService.getMatches();
-
-      console.log('PAGE 2: Received results:', results);
-      console.log('PAGE 3: Number of matches:', results.length);
-
-      this.matches = results;
-
+      this.matches = await this.matchingService.getMatches();
     } catch (error) {
-
-      console.error('PAGE ERROR:', error);
-
-      this.errorMessage =
-        'Unable to load matching users. Please try again.';
-
+      console.error('Failed to load matches:', error);
+      this.errorMessage = 'Unable to load matching users. Please try again.';
     } finally {
-
       this.loading = false;
-
-      console.log('PAGE 4: Loading finished.');
-      console.log('PAGE 5: Matches displayed:', this.matches.length);
       this.cdr.detectChanges();
     }
+  }
+
+  // The service already returns matchScore on a 0-100 scale.
+  getScore(match: MatchResult): number {
+    const raw = Number(match.matchScore);
+    if (!Number.isFinite(raw)) {
+      return 0;
+    }
+    return Math.max(0, Math.min(100, Math.round(raw)));
+  }
+
+  // Maps a score to a tier. `key` becomes the CSS class `tier--<key>`,
+  // matching .tier--perfect / .tier--great / .tier--good in the SCSS.
+  // Every match is above 75, so the tiers sit between 75 and 100.
+  getTier(score: number): MatchTier {
+    if (score >= 95) {
+      return { key: 'perfect', label: 'Perfect match' };
+    }
+    if (score >= 85) {
+      return { key: 'great', label: 'Great match' };
+    }
+    return { key: 'good', label: 'Good match' };
   }
 
   // Generate initials when a user has no profile photo.
@@ -116,8 +134,8 @@ export class MatchingPage {
 
     return name
       .split(' ')
-      .filter(name => name.length > 0)
-      .map(name => name.charAt(0).toUpperCase())
+      .filter(part => part.length > 0)
+      .map(part => part.charAt(0).toUpperCase())
       .slice(0, 2)
       .join('');
   }
